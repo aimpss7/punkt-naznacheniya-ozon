@@ -1,0 +1,138 @@
+ЗВУК РАННЕРА — 22 октября 2026
+
+ОБНОВЛЕНИЕ: ЗАПИСАННЫЕ АВТОМОБИЛЬНЫЕ СЭМПЛЫ
+Теперь основной двигатель не синтез: GGBotNet Car Sound Effects Pack
+(Low Quality), CC0. Автор прямо указывает запись на мобильный телефон.
+https://opengameart.org/content/car-sound-effects-pack-low-quality
+https://opengameart.org/sites/default/files/car_sound_effects_pack.zip
+В оригинальном ZIP сохранены 13 OGG. В игре используются записи:
+- Car_Engine_Start_Up → assets/sfx/ignition.wav, 1.947 с.
+- Car_Engine_Loop → assets/sfx/engine-idle.wav, 2.966 с.
+- Car_Acceleration → assets/sfx/launch.wav, 2.966 с.
+- Car_Hood_Close → assets/sfx/body-impact.wav, 0.981 с.
+Конверсия только в совместимый mono PCM16 44.1 kHz, без пересинтеза.
+Idle в памяти получает 35 ms crossfade на стыке и playbackRate от RPM.
+Исходное качество записи 64 kb/s, автор не обещает профессиональную
+студийную запись и не указывает, что это двигатель именно Газели.
+
+Crash Collision, qubodup, CC0:
+https://opengameart.org/content/crash-collision
+https://opengameart.org/sites/default/files/qubodup-crash.ogg
+Автор сообщает собственные записи: степлер + замок + щелчок. Это
+записанный и смонтированный foley, НЕ запись настоящей аварии автомобиля.
+assets/sfx/crash-foley.wav, 0.584 с, смешивается с реальной записью
+закрытия капота для игрового удара кузова. Не выдавать за документальную
+автоаварию. Оригинальный OGG также сохранён.
+
+Третий проверенный кандидат: looneybits, Car engine start 01, CC0.
+https://opengameart.org/content/car-engine-start-01
+generic_car_startengine.wav сохранён в originals, но НЕ используется:
+GGBotNet даёт стартер/холостой/разгон от одной записи-подборки и прямо
+подтверждает физическую запись. Происхождение looneybits отдельно не
+доказано, поэтому его не называем дополнительной живой записью.
+
+CC0: https://creativecommons.org/publicdomain/zero/1.0/
+Атрибуция не обязательна; сохраняем credit GGBotNet / qubodup / looneybits.
+Оригиналы: runner/assets/sfx/originals/. Не использованы NC, платные
+библиотеки, новые логины, записи из чужих игр или пиратские источники.
+
+API: preload() заранее получает файлы без создания AudioContext.
+unlock() по жесту создаёт контекст и декодирует. ready — boolean;
+await preload() после unlock дожидается декодирования. Ранние ignition/
+launch/hit ждут максимум 2.2 с, потом не воспроизводятся с задержкой.
+cue('ignition') — реальная запись стартера; cue('launch') прекращает
+стартер и включает запись разгона; cue('hit') — записанный удар+foley.
+При ошибках загрузки остаётся явно отмеченный sampleState:'fallback'
+синтез, а не ложное заявление о загруженной записи. sampleErrors видны.
+Пауза гасит loop и прекращает ignition/launch; mute гасит всю шину.
+20-голосный лимит, onended disconnect, dispose закрывает контекст.
+
+Реальная браузерная проверка:
+до жеста initialized:false. Затем 5 WAV успешно decodeAudioData,
+sampleState:ready, recordedLoop:true. recordedPlays: ignition1,
+launch2, hit4; сигнал RMS0.061/0.090/0.115 соответственно.
+После паузы RMS0 и voices0; mute RMS0, новых recordedPlays нет.
+После окончательной правки стартового fade повторно проверены:
+starter recordedPlays1,RMS0.1053;launch recordedPlays2,RMS0.1044;
+пауза через450мс voices0,RMS0;sampleErrors[]. Ошибок браузера нет.
+Кадр waveform assets/sfx/check-waveform.png и JSON
+assets/sfx/check-recorded-audio.json. Субъективно на слух не проверено.
+
+Ниже — предыдущий синтезный проход и его исследовательские источники.
+
+Три первичных источника, ограниченный исследовательский проход
+
+1. Audiokinetic/Bugbear, Wreckfest Engine Audio Modding Guide:
+https://www.audiokinetic.com/media/blog/LoopBasedCarEngineDesign/vehicle_audio_modding_guide_for_wreckfest-Wwise2019_2_9.pdf
+Индексированный фрагмент: RPM и нагрузка — разные параметры, off/on-load
+смешиваются, смена передачи кратко уменьшает нагрузку. Прямое открытие
+PDF вернуло403, весь документ не прочитан. Перенесён принцип, не записи
+Wreckfest и не точные параметры его автомобилей.
+
+2. Audiokinetic Wwise, Property Editor: Blend Container:
+https://www.audiokinetic.com/en/public-library/2024.1.7_8863/?id=blend_container_property_editor&source=Help
+Первичный поисковый фрагмент описывает одновременные слои и crossfade
+по игровым параметрам для разгона/замедления/передач автомобиля.
+Прямое открытие этой версии страницы инструментом недоступно.
+
+3. MDN, Web Audio API best practices, прочитана страница:
+https://developer.mozilla.org/en-US/docs/Web/API/Web_Audio_API/Best_practices
+Контекст создают/возобновляют по действию пользователя; нужны mute/stop.
+Короткие звуки удобно делать буферными источниками, длинную музыку —
+media element. AudioParam надо менять планируемыми кривыми во времени.
+
+Что применено в audio.js
+Собственный синтез: пять постоянных источников — импульсные гармоники
+мотора, механический тон, шум сгорания, дорожный шум, воздух.
+Нагрузка оценивается по ускорению. RPM отдельно рассчитывается через
+условную пятиступенчатую коробку с гистерезисом; передача сопровождается
+коротким провалом мотора и механическим щелчком. Это аркадное приближение,
+не акустическая симуляция Газели и не записанный реальный двигатель.
+
+Pickup: скан посылки+бумажный щелчок, повышающийся тон серии.
+Bump: низкий удар подвески+отскок. Hit: жёсткая атака, резонанс кузова,
+короткий шум деталей. Flight: переход и постоянный воздушный слой.
+Дополнительно доступны land/lane/left/right/shift.
+В существующем main уже вызываются pickup/bump/hit/flight/win. Для звука
+перестроения нужно дополнительно передавать laneDelta в update или
+вызывать cue('left'/'right'). Для гравия есть surface:'gravel'; по умолчанию
+асфальт. Основной код этим проходом не менялся.
+
+Безопасность и стоимость
+update/cue не создают AudioContext. Контекст создаётся unlock/toggle.
+Все короткие источники имеют stop и disconnect; лимит20голосов включает
+отложенные ноты. Mute плавно гасит master, active:false — мотор/дорогу/
+воздух. Малые уровни и компрессор защищают смесь от чрезмерной громкости.
+dispose останавливает постоянные источники и закрывает контекст.
+В предыдущем проходе внешних файлов не было; теперь пять локальных
+CC0 WAV загружаются с того же сервера игры. Расходов и микрофона нет.
+
+Музыка
+«Високосный Год — Тихий огонёк» не скачивалась и её мелодия не
+воссоздавалась. Радио/пользовательский файл — отдельный модуль.
+Короткая оригинальная win-фраза не является кавером этой песни.
+
+Проверка
+Ненулевая waveform/RMS доказывает сформированный сигнал, но не его
+субъективное качество и не то, что пользователь слышит свои колонки.
+Браузерная проверка Chrome, реальное пользовательское нажатие кнопки:
+- До unlock: initialized:false, update/cue не создали контекст.
+- После: running AudioContext,5постоянных источников.
+- Idle RMS0.0667; drive RMS0.0535,frequency меняется28.46→135.23Гц.
+- При паузе RMS за420мс падает до0.000100; mute даёт RMS0.
+- Вызов всех событий и200повторов: voices не превысили20.
+- Через1.2с все одноразовые voices=0; dispose: context=closed.
+- Отдельная правильная waveformпроверка: RMS0.04561,peak0.08838.
+Исходные отчёты /tmp/audio-check.json и /tmp/audio-waveform-check.json;
+просмотренный кадр сигнала /tmp/audio-waveform.png.
+В первом тесте внешний signalPeak был ошибочно0из-за анализатора от
+закрытого тестового контекста; внутренний level()работал. Повторная
+проверка захватила правильный выход и дала ненулевой peak.
+Звук фактически не прослушан: субъективное качество остаётся проверить.
+
+2026-10-22 mix/landing slice: existing CC0 body-impact.wav reused for distinct
+roof-land (1.35x, highpass600Hz,190ms) and ground-land (.82x, lowpass420Hz,170ms).
+Original synthesized suspension thump/short metal resonance layered underneath.
+No new external audio or track replacement. Music base volume .26; recorded idle
+bus .105, driving .27+.13load. Impact radio duck .52x then400ms gradual recovery.
+These are bounded mix settings, not a subjective listening approval.

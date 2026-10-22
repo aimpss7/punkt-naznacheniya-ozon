@@ -1,0 +1,53 @@
+Ozon runner — source record, 2026-10-21
+
+Boundary: ready-made game mechanics and ready-made models only. Custom integration,
+bug fixes, controls, UI and consistent textures are allowed. No replacement of
+vehicle/city with hand-built primitive approximations. Existing demos untouched.
+
+Game foundation: NikhilMamilla/Subway-Surfers
+https://github.com/NikhilMamilla/Subway-Surfers
+Pinned revision d569c60b512bec8169f9f3a1baec6bc363a08d29
+Author's README explicitly states MIT. No separate LICENSE file was found.
+Unmodified downloaded source subset is in ../refs/runner-base/.
+Core physics, state, constants and pattern spawning are adapted in core/.
+Original React renderer is not needed: this project already has Three.js.
+Retain this attribution and the downloaded README with any distribution.
+Before public distribution resolve the missing full upstream license notice.
+
+Audit: upstream considers every jump safe against stationary trains regardless
+of height; uses target lane instead of interpolated position for collision;
+spawns relative obstacles at -distance-worldZ although every obstacle is already
+moved each frame; renormalization moves obstacles a second time after 5000m.
+Do not inherit those bugs. Adapt rendering and collision integration separately.
+
+Environment candidate: valsekamerplant, PSX style urban stacked pack
+https://valsekamerplant.itch.io/psx-style-urban-stacked-pack
+Author explicitly states CC0, textures CC0 or own photos, GLB and FBX included.
+Download in progress. Verify extracted assets before use; page notes road pivots
+and module sizes differ. Imported bounds must be normalized, not assumed.
+
+Acceptance: actual portrait run; keyboard and touch; three lanes; jump and down
+action; collisions and pickups; speed progression; restart; survivable spawning;
+screenshots/motion reviewed. Visual reference PS2/Vice City, not a PS1 wobble demo.
+Current status: source downloaded, city archive downloaded and GLBs extracted.
+
+User refinement 2026-10-21: player MUST be our existing Ozon truck, not a donor
+vehicle. Use existing exports/ozon-van-placeholder.glb without rebuilding it.
+Collect Ozon bags (source copied from user assets/03_Референсы/Пакеты/полосатый/
+01_пакет_оригинал.png); boxes optional. Goal now finish a delivery route at a PVZ,
+not only endless distance. Keep three-lane Subway Surfers controls and rhythm.
+This refinement overrides the initial endless-only wording, not other gates.
+
+Gameplay refinement: user finds fences boring. First traffic appears at36m,
+first deliberate lane-choice at64m, bag chains mark a reward route; add traffic
+and collection streaks, preserve Ozon hero. Geometry scale now uniform only.
+Traffic only (not hero): 70's Chevy Van, Pomidorka Studios / Mark Komlev.
+https://pomidorka-studios.itch.io/van — CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Changes: uniform scale, runtime light/filter settings; original geometry/atlas.
+Original source/licensing evidence retained in ../refs/runner-vehicle/chevy/.
+
+2026-10-21 user-requested bonus: carrot copied without editing from user Drive
+assets/03_Референсы/Морковь_и_лукошко/source_carrot_cutout.png.
+Rendered as an alpha-tested sprite. Flight and pickup feedback are runtime code;
+no paid assets, replacement models or source image modifications.

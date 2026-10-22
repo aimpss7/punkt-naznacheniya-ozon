@@ -1,0 +1,11 @@
+Roadside graphic created natively with Canvas2D: fictional settlement МОРКОВСК,
+black uppercase on white with thin black rectangular border, inspired by Russian
+settlement-entry sign5.23.1. It is game scenery, not a certified real road sign.
+Government reference supplied by coordinator:
+https://ncbgd.tatarstan.ru/rus/file/pub/pub_1950646.pdf
+Direct fetch during this pass timed out; no claim of full regulatory verification.
+URBAN local asset inventory contained no sign/billboard donor; thin board/post
+geometry created for this specific graphic per task permission.
+Billboard artwork not included or fabricated by this module. Caller passes an
+already loaded THREE.Texture via billboardMap or setBillboardMap. With null map,
+billboards remain invisible and no network request is attempted.

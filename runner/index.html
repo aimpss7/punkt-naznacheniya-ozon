@@ -1,0 +1,11 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Пункт назначения Ozon</title><link rel="icon" href="data:,"><link rel="stylesheet" href="runner.css"><script type="importmap">{"imports":{"three":"../vendor/three.module.js"}}</script></head>
+<body><main id="game"><canvas id="view" aria-label="Три полосы дороги, грузовик Ozon"></canvas><button id="sound" aria-label="Выключить звук" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4zM16 8q5 4 0 8"/></svg></button><button id="radio" aria-label="Радио" aria-pressed="false">РАДИО</button><button id="radio-next" aria-label="Следующий трек">»</button><input id="radio-file" type="file" accept="audio/*" hidden>
+<header><b>OZON<span>ДОСТАВКА</span></b><button id="pause" aria-label="Пауза">Ⅱ</button></header>
+<section id="hud" aria-label="Счёт заезда"><div class="cargo"><img src="assets/ozon-bag-cutout-v1.webp" alt=""><strong id="bags">0</strong><small>ГРУЗ</small></div><div class="route"><small>ДО ПВЗ</small><strong id="distance">700 м</strong><div id="progress"><i></i></div></div></section>
+<div id="combo"></div>
+<div id="health" role="img" aria-label="Здоровье: 3 из 3"><span>♥</span><span>♥</span><span>♥</span></div>
+<div id="flight" hidden><b>МОРКОВНЫЙ ПОЛЁТ</b><span></span><i></i></div>
+<div id="cue" aria-live="polite"></div>
+<section id="panel" aria-label="Меню игры"><div class="title-lockup" aria-hidden="true"><img class="game-logo" src="assets/destination-ozon-logo-v2.webp" alt="Пункт назначения Ozon"></div><small id="eyebrow">МАРШРУТ 01</small><h1 id="title">Пункт назначения Ozon</h1><p id="description">СОБЕРИ ГРУЗ. ДОЕЗЖАЙ ДО ПВЗ.</p><div class="menu-action"><button id="start" disabled>ЗАГРУЗКА…</button><span class="enter-hint">ENTER / КАСАНИЕ</span></div><div id="instructions"><span><b>← →</b> ПОЛОСЫ</span><span><b>↑</b> ПРЫЖОК</span><span><b>↓</b> ТАРАН</span><small>СТРЕЛКИ НА КЛАВИАТУРЕ · СВАЙПЫ НА ЭКРАНЕ</small></div></section>
+</main><script type="module" src="main.js?build=traffic-direction-2"></script></body></html>
