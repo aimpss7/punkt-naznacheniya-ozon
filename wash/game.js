@@ -4,7 +4,7 @@ import { MeshoptDecoder } from './vendor/meshopt_decoder.mjs';
 import { buildBay } from './lib/wash-bay.js';
 import { createPressureWater } from './lib/pressure-water.js';
 import { repairWheelAssembly, tireBounds } from './lib/wheel-assembly.js';
-import { buildSnow } from './lib/snow-mobile.js';
+import { buildMobileSnow } from './lib/snow-mobile.js';
 
 const canvas = document.getElementById('scene');
 const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent(`wash:${name}`, { detail }));
@@ -193,7 +193,7 @@ function runGame() {
 
   function makeWinterCap() {
     // The snow shader samples the underlying dirt grid in truck-rest coordinates.
-    const cap = buildSnow(meshList, bounds, texture, bmin, bsize);
+    const cap = buildMobileSnow(texture, bmin, bsize);
     const compileOriginal = cap.material.onBeforeCompile;
     cap.material.onBeforeCompile = shader => {
       compileOriginal(shader);
