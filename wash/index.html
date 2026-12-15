@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#081725">
+  <title>Мойка Ozon</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+  <script type="importmap">{"imports":{"three":"./lib/vendor/three.module.js","three/addons/":"./lib/vendor/"}}</script>
+</head>
+<body>
+  <main id="game" data-mode="loading" aria-label="Мойка Ozon">
+    <canvas id="scene" aria-label="3D-мойка. Зажмите и ведите по кузову, чтобы смыть грязь"></canvas>
+    <div class="shade" aria-hidden="true"></div>
+    <header class="top">
+      <span class="brand" aria-label="Ozon">OZON</span>
+      <div class="tools">
+        <button id="mute" class="icon" type="button" aria-label="Выключить звук" aria-pressed="false" title="Звук">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4ZM16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="mute-line" d="m4 20 16-16"/></svg>
+        </button>
+        <button id="pause" class="icon" type="button" aria-label="Пауза" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6v12m6-12v12"/></svg>
+        </button>
+      </div>
+    </header>
+    <section id="hud" aria-label="Прогресс мойки" hidden>
+      <div class="counters">
+        <div><small>МАШИНА</small><strong id="car">1 / 3</strong></div>
+        <div class="timer"><small>ВРЕМЯ</small><strong id="time">—</strong></div>
+      </div>
+      <div class="meter-caption"><span>Кузов чистый</span><strong id="percent">0%</strong></div>
+      <div class="meter" id="meter" role="progressbar" aria-label="Кузов чистый" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i id="fill"></i></div>
+    </section>
+    <div id="cue" class="cue" role="status" aria-live="polite"></div>
+    <section id="controls" class="controls" aria-label="Управление" hidden>
+      <p>Зажми и веди по кузову</p>
+      <button id="turn" class="turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 7m1-7V3M5 8h5"/></svg>Другая сторона</button>
+    </section>
+    <section id="menu" class="menu" aria-label="Начало игры">
+      <div class="heading"><h1 id="title">Мойка</h1></div>
+      <div class="action">
+        <p id="message">Отмой три машины до закрытия.</p>
+        <button id="start" class="primary" type="button" disabled><span id="start-label">Загружаем мойку…</span><span class="action-icon" aria-hidden="true">↗</span></button>
+      </div>
+    </section>
+    <audio id="music" src="https://babysongs.ru/music/aleksandr-pinegin-hryushechki.mp3" data-start="18" data-end="43" preload="metadata" loop></audio>
+  </main>
+  <script src="interface.js" defer></script>
+  <script type="module" src="game.js"></script>
+</body>
+</html>
