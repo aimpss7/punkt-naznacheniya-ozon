@@ -3,13 +3,14 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { buildBay } from './lib/wash-bay.js';
 import { createPressureWater } from './lib/pressure-water.js';
 import { repairWheelAssembly, tireBounds } from './lib/wheel-assembly.js';
+import { buildSnow } from './lib/snow.js';
 
 const canvas = document.getElementById('scene');
 const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent(`wash:${name}`, { detail }));
 const jobs = [
-  { mud: '#645046', spread: 0.96, name: 'После снегопада' },
-  { mud: '#76654a', spread: 0.87, name: 'После просёлка' },
-  { mud: '#484647', spread: 0.82, name: 'После оттепели' },
+  { mud: '#795f49', spread: 0.96, snow: 0.82, salt: 0.56, name: 'После снегопада' },
+  { mud: '#725039', spread: 0.87, snow: 0.37, salt: 0.20, name: 'После просёлка' },
+  { mud: '#666360', spread: 0.82, snow: 1.00, salt: 0.94, name: 'После оттепели' },
 ];
 const ROUND_SECONDS = 72;
 const SIDE_TARGET = 0.86;
@@ -69,6 +70,8 @@ function runGame() {
   const mudColor = new THREE.Color(jobs[0].mud);
   const finishGlow = { value: 0 };
   const paintVariant = { value: 0 };
+  const snowCover = { value: jobs[0].snow };
+  const roadSalt = { value: jobs[0].salt };
 
   const jet = createPressureWater(scene);
   const nozzle = createNozzle(camera);
@@ -145,15 +148,16 @@ function runGame() {
       shader.uniforms.uMudColor = { value: mudColor };
       shader.uniforms.uFinishGlow = finishGlow;
       shader.uniforms.uPaintVariant = paintVariant;
+      shader.uniforms.uRoadSalt = roadSalt;
       shader.vertexShader = shader.vertexShader
-        .replace('#include <common>', '#include <common>\nuniform mat4 uToRest; varying vec3 vWashPos;')
-        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWashPos=(uToRest*modelMatrix*vec4(position,1.)).xyz;');
+        .replace('#include <common>', '#include <common>\nuniform mat4 uToRest; varying vec3 vWashPos, vWashNormal;')
+        .replace('#include <begin_vertex>', '#include <begin_vertex>\nvWashPos=(uToRest*modelMatrix*vec4(position,1.)).xyz; vWashNormal=normalize(mat3(uToRest*modelMatrix)*normal);');
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
           uniform highp sampler3D uDirt;
           uniform vec3 uBMin,uBSize,uMudColor;
-          uniform float uFinishGlow,uPaintVariant;
-          varying vec3 vWashPos;
+          uniform float uFinishGlow,uPaintVariant,uRoadSalt;
+          varying vec3 vWashPos,vWashNormal;
           float dirtHash(vec3 p) { return fract(sin(dot(p,vec3(127.1,311.7,74.7)))*43758.5453); }
           float dirtNoise(vec3 p) {
             vec3 q=floor(p),f=fract(p); f=f*f*(3.-2.*f);
@@ -165,18 +169,43 @@ function runGame() {
           }`)
         .replace('#include <color_fragment>', `#include <color_fragment>
           float dirt=texture(uDirt,clamp((vWashPos-uBMin)/uBSize,0.,1.)).r;
-          float noise=dirtNoise(vWashPos*7.0+vec3(uPaintVariant))*0.72+dirtNoise(vWashPos*32.0)*0.28;
-          float specks=dirtHash(floor(vWashPos*130.));
+          float broad=dirtNoise(vWashPos*8.0+vec3(uPaintVariant))*.65+dirtNoise(vWashPos*28.)*.35;
+          float grain=dirtNoise(vWashPos*150.);
+          float streaks=dirtNoise(vWashPos*vec3(31.,3.,31.)+uPaintVariant);
+          float splash=1.-smoothstep(.48,1.9,vWashPos.y+(broad-.5)*.8);
+          float ledges=smoothstep(.72,.97,vWashNormal.y);
           float coat=smoothstep(0.06,0.93,dirt);
-          vec3 dirtyColor=uMudColor*(.38+noise*.84+specks*.1);
-          dirtyColor=mix(dirtyColor,vec3(.39,.42,.49),smoothstep(.72,.93,noise)*.33);
-          diffuseColor.rgb=mix(diffuseColor.rgb,dirtyColor,coat*(.85+noise*.14));
+          vec3 dirtyColor=uMudColor*(.34+broad*.94+grain*.19);
+          float salt=smoothstep(.52,.79,streaks*.60+broad*.40)*splash*uRoadSalt;
+          dirtyColor=mix(dirtyColor,vec3(.60,.62,.65),salt*.80);
+          dirtyColor=mix(dirtyColor,vec3(.72,.82,.91),ledges*smoothstep(.43,.88,broad)*.46);
+          float coverage=clamp(.43+splash*.48+broad*.23+salt*.17,.0,1.);
+          diffuseColor.rgb=mix(diffuseColor.rgb,dirtyColor,coat*coverage);
           diffuseColor.a=mix(diffuseColor.a,1.,coat);`)
         .replace('#include <roughnessmap_fragment>', '#include <roughnessmap_fragment>\nroughnessFactor=mix(roughnessFactor,.96,coat);')
         .replace('#include <opaque_fragment>', '#include <opaque_fragment>\ngl_FragColor.rgb+=uFinishGlow*vec3(.09,.13,.16)*(1.-coat);');
     };
     material.customProgramCacheKey = () => 'ozon-wash-arcade';
     return material;
+  }
+
+  function makeWinterCap() {
+    // The snow shader samples the underlying dirt grid in truck-rest coordinates.
+    const cap = buildSnow(meshList, bounds, texture, bmin, bsize);
+    const compileOriginal = cap.material.onBeforeCompile;
+    cap.material.onBeforeCompile = shader => {
+      compileOriginal(shader);
+      shader.uniforms.uSnowCover = snowCover;
+      shader.fragmentShader = shader.fragmentShader
+        .replace('uniform highp sampler3D uDirt;', 'uniform float uSnowCover; uniform highp sampler3D uDirt;')
+        .replace('if(remaining<.84)discard;', [
+          'float drifting=.55+.23*sin(vSnowBase.x*4.9+cos(vSnowBase.z*3.1))+.22*sin(vSnowBase.z*5.7+vSnowBase.x*2.7);',
+          'if(remaining<.80 || drifting>uSnowCover)discard;',
+        ].join('\n'));
+    };
+    cap.material.customProgramCacheKey = () => 'ozon-wash-snow-cap';
+    scene.add(cap);
+    rig.attach(cap);
   }
 
   function voxel(point) {
@@ -258,6 +287,7 @@ function runGame() {
     rig.position.copy(center);
     rig.updateMatrixWorld(true);
     rig.attach(model);
+    makeWinterCap();
     sideSamples = [sampleSide(0), sampleSide(Math.PI)];
     rig.rotation.y = 0;
     updateRig();
@@ -277,6 +307,8 @@ function runGame() {
   function resetDirt() {
     const job = jobs[stage];
     mudColor.set(job.mud);
+    snowCover.value = job.snow;
+    roadSalt.value = job.salt;
     paintVariant.value = stage * 1.84;
     dirt.fill(255);
     texture.needsUpdate = true;

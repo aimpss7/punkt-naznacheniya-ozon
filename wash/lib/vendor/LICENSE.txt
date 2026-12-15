@@ -1,6 +1,6 @@
 MIT License
 
-Copyright © 2010–2025 three.js authors (https://github.com/mrdoob/three.js/graphs/contributors)
+Copyright 2010-2026 Three.js Authors
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
