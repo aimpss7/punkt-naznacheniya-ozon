@@ -203,7 +203,7 @@ window.addEventListener('keydown', event => {
 window.addEventListener('wash:ready', () => {
   start.disabled = false;
   setMode('menu');
-  setMenu('Мойка', 'Отмой три машины до закрытия.', 'Начать мойку');
+  setMenu('Помой меня, плиз', 'Отмой три машины до закрытия.', 'Начать мойку');
 });
 window.addEventListener('wash:error', ({detail}) => {
   setMode('error');

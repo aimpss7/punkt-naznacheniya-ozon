@@ -6,12 +6,14 @@
   <meta name="theme-color" content="#081725">
   <title>Мойка Ozon</title>
   <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="preload" href="cover.webp" as="image">
+  <link rel="stylesheet" href="style.css?cover=1">
   <script type="importmap">{"imports":{"three":"./lib/vendor/three.module.js","three/addons/":"./lib/vendor/"}}</script>
 </head>
 <body>
   <main id="game" data-mode="loading" aria-label="Мойка Ozon">
     <canvas id="scene" aria-label="3D-мойка. Зажмите и ведите по кузову, чтобы смыть грязь"></canvas>
+    <img class="title-cover" src="cover.webp" alt="" fetchpriority="high">
     <div class="shade" aria-hidden="true"></div>
     <header class="top">
       <span class="brand" aria-label="Ozon">OZON</span>
@@ -38,7 +40,7 @@
       <button id="turn" class="turn" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 7m1-7V3M5 8h5"/></svg>Другая сторона</button>
     </section>
     <section id="menu" class="menu" aria-label="Начало игры">
-      <div class="heading"><h1 id="title">Мойка</h1></div>
+      <div class="heading"><h1 id="title">Помой меня, плиз</h1></div>
       <div class="action">
         <p id="message">Отмой три машины до закрытия.</p>
         <button id="start" class="primary" type="button" disabled><span id="start-label">Загружаем мойку…</span><span class="action-icon" aria-hidden="true">↗</span></button>
@@ -46,7 +48,7 @@
     </section>
     <audio id="music" src="https://babysongs.ru/music/aleksandr-pinegin-hryushechki.mp3" data-start="18" data-end="43" preload="metadata" loop></audio>
   </main>
-  <script src="interface.js" defer></script>
+  <script src="interface.js?cover=1" defer></script>
   <script type="module" src="game.js"></script>
 </body>
 </html>
