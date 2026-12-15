@@ -36,7 +36,7 @@ button:disabled { cursor: wait; }
   background: linear-gradient(180deg,#071d32d1,transparent 36%,transparent 57%,#0719299c 83%,#071929f5);
 }
 .top { position: absolute; top: max(14px, env(safe-area-inset-top)); inset-inline: var(--gutter); z-index: 4; display: flex; justify-content: space-between; align-items: center; pointer-events: none; }
-.brand { font: 950 italic 25px/1 Arial, sans-serif; letter-spacing: -.075em; text-shadow: 0 1px 5px #06142680; }
+.brand { display: block; width: clamp(62px, 17cqw, 82px); height: auto; }
 .tools { display: flex; align-items: center; gap: 7px; pointer-events: auto; }
 .icon { display: grid; place-items:center; width: 46px; height: 46px; border: 1px solid #d6f7ff4a; border-radius: 50%; background: #102a3f87; }
 .icon svg, .turn svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
