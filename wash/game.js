@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from './vendor/meshopt_decoder.mjs';
 import { buildBay } from './lib/wash-bay.js';
 import { createPressureWater } from './lib/pressure-water.js';
 import { repairWheelAssembly, tireBounds } from './lib/wheel-assembly.js';
-import { buildSnow } from './lib/snow.js';
+import { buildSnow } from './lib/snow-mobile.js';
 
 const canvas = document.getElementById('scene');
 const dispatch = (name, detail) => window.dispatchEvent(new CustomEvent(`wash:${name}`, { detail }));
@@ -93,6 +94,7 @@ function runGame() {
   let inputId = null, hadHit = false;
   let sideSamples = [[], []], side = 0, targetYaw = 0;
   let phase = 'loading', stage = 0, washed = 0, remaining = ROUND_SECONDS, paused = false;
+  let firstSpray = false;
   let nextAt = 0, won = false, autoTurned = false, lastProgress = '';
 
   function updateRig() {
@@ -298,8 +300,8 @@ function runGame() {
     emitProgress(true);
   }
 
-  const modelUrl = new URL('./lib/assets/gazelle-ozon.glb', import.meta.url);
-  new GLTFLoader().load(modelUrl.href, loadTruck, undefined, error => {
+  const modelUrl = document.getElementById('wash-model').href;
+  new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).load(modelUrl, loadTruck, undefined, error => {
     console.error(error);
     dispatch('error', { message: 'Газель не загрузилась. Обновите страницу через адрес игры.' });
   });
@@ -370,6 +372,7 @@ function runGame() {
     if (phase !== 'playing' || paused || inputId !== null || event.button !== 0) return;
     aimAt(event);
     inputId = event.pointerId;
+    firstSpray = true;
     hadHit = false;
     canvas.setPointerCapture(event.pointerId);
     event.preventDefault();
@@ -396,6 +399,7 @@ function runGame() {
     stage = washed = 0;
     won = paused = false;
     remaining = ROUND_SECONDS;
+    firstSpray = false;
     resetDirt();
     dispatch('change', snapshot());
     emitProgress(true);
@@ -530,7 +534,7 @@ function runGame() {
     previousFrame = now;
     if (phase === 'idle' || phase === 'finished' || paused) return;
     const dt = Math.min(frameSeconds, 0.065);
-    if (phase === 'playing') {
+    if (phase === 'playing' && firstSpray) {
       remaining = Math.max(0, remaining - frameSeconds);
       if (remaining === 0) finish();
     }

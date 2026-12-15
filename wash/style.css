@@ -96,3 +96,5 @@ button:disabled { cursor: wait; }
 #game:is([data-mode='loading'],[data-mode='menu']) .shade {
   background: linear-gradient(180deg,#071d32a8,transparent 19%,transparent 68%,#0719299c 88%,#071929ed);
 }
+
+#game[data-mode='loading'] .action p { margin-bottom: 0; }

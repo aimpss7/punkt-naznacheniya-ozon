@@ -7,8 +7,8 @@
   <title>Мойка Ozon</title>
   <link rel="icon" href="data:,">
   <link rel="preload" href="cover.webp" as="image">
-  <link rel="stylesheet" href="style.css?cover=2">
-  <script type="importmap">{"imports":{"three":"./lib/vendor/three.module.js","three/addons/":"./lib/vendor/"}}</script>
+  <link id="wash-model" rel="preload" href="assets/gazelle-mobile.glb" as="fetch" crossorigin>
+  <link rel="stylesheet" href="style.css?fast=1">
 </head>
 <body>
   <main id="game" data-mode="loading" aria-label="Мойка Ozon">
@@ -42,13 +42,13 @@
     <section id="menu" class="menu" aria-label="Начало игры">
       <div class="heading"><h1 id="title">Помой меня, плиз</h1></div>
       <div class="action">
-        <p id="message">Отмой три машины до закрытия.</p>
-        <button id="start" class="primary" type="button" disabled><span id="start-label">Загружаем мойку…</span><span class="action-icon" aria-hidden="true">↗</span></button>
+        <p id="message" role="status">Загружаем мойку…</p>
+        <button id="start" class="primary" type="button" hidden><span id="start-label">Загружаем мойку…</span><span class="action-icon" aria-hidden="true">↗</span></button>
       </div>
     </section>
-    <audio id="music" src="https://babysongs.ru/music/aleksandr-pinegin-hryushechki.mp3" data-start="18" data-end="43" preload="metadata" loop></audio>
+    <audio id="music" src="https://babysongs.ru/music/aleksandr-pinegin-hryushechki.mp3" data-start="18" data-end="43" preload="none" loop></audio>
   </main>
-  <script src="interface.js?cover=1" defer></script>
-  <script type="module" src="game.js"></script>
+  <script src="interface.js?fast=1" defer></script>
+  <script type="module" src="game.bundle.js?v=1"></script>
 </body>
 </html>

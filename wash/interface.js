@@ -5,6 +5,7 @@ const start = element('start');
 const notice = element('cue');
 let mode = 'loading';
 let muted = false;
+let soundActivated = false;
 let noticeTimer;
 let mark = 0;
 let lastCar = 1;
@@ -28,9 +29,9 @@ function send(name, detail) {
 }
 
 function syncMusic() {
-  if (mode === 'playing' && !muted && music.hasAttribute('src')) {
+  if (mode === 'playing' && soundActivated && !muted && music.hasAttribute('src')) {
     music.volume = 0.43;
-    music.play().catch(() => {});
+    if (music.paused) music.play().catch(() => {});
   } else {
     music.pause();
   }
@@ -84,6 +85,7 @@ function setMode(next) {
   game.dataset.mode = mode;
   const playing = mode === 'playing';
   element('menu').hidden = playing;
+  start.hidden = mode === 'loading';
   element('hud').hidden = !playing && mode !== 'paused';
   element('controls').hidden = !playing;
   element('pause').hidden = !playing;
@@ -147,21 +149,35 @@ function setMenu(title, message, action) {
   element('start-label').textContent = action;
 }
 
+function activateAudio() {
+  soundActivated = true;
+  if (!muted) primeEffects();
+  syncMusic();
+}
+
+function startRound() {
+  mark = 0;
+  lastCar = 1;
+  warned = false;
+  if (music.readyState >= 1) music.currentTime = songStart;
+  updateHud();
+  setMode('playing');
+  send('start');
+}
+
 function begin() {
+  if (mode === 'error') {
+    location.reload();
+    return;
+  }
   if (mode === 'paused') {
     setMode('playing');
     send('pause', {paused: false});
     return;
   }
-  if (mode !== 'menu' && mode !== 'result') return;
-  mark = 0;
-  lastCar = 1;
-  warned = false;
-  primeEffects();
-  if (music.readyState >= 1) music.currentTime = songStart;
-  updateHud();
-  setMode('playing');
-  send('start');
+  if (mode !== 'result') return;
+  activateAudio();
+  startRound();
 }
 
 function hold() {
@@ -172,7 +188,10 @@ function hold() {
 }
 
 function turn() {
-  if (mode === 'playing') send('turn');
+  if (mode === 'playing') {
+    activateAudio();
+    send('turn');
+  }
 }
 
 start.addEventListener('click', begin);
@@ -181,12 +200,18 @@ element('turn').addEventListener('click', turn);
 element('mute').addEventListener('click', () => {
   muted = !muted;
   if (muted) water(false);
+  else activateAudio();
   element('mute').setAttribute('aria-pressed', String(muted));
   element('mute').setAttribute('aria-label', muted ? 'Включить звук' : 'Выключить звук');
   syncMusic();
 });
 canvas.addEventListener('pointerdown', () => {
-  if (mode === 'playing') water(true);
+  if (mode !== 'playing') return;
+  activateAudio();
+  water(true);
+});
+canvas.addEventListener('pointerup', () => {
+  if (mode === 'playing' && music.paused && !muted) activateAudio();
 });
 for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) {
   window.addEventListener(event, () => water(false), true);
@@ -201,13 +226,12 @@ window.addEventListener('keydown', event => {
   if (event.code === 'KeyT') turn();
 });
 window.addEventListener('wash:ready', () => {
-  start.disabled = false;
-  setMode('menu');
-  setMenu('Помой меня, плиз', 'Отмой три машины до закрытия.', 'Начать мойку');
+  startRound();
+  if (document.hidden) hold();
 });
 window.addEventListener('wash:error', ({detail}) => {
   setMode('error');
-  setMenu('Бокс закрыт', detail?.message || 'Мойка пока не загрузилась.', 'Обнови страницу');
+  setMenu('Бокс закрыт', detail?.message || 'Мойка пока не загрузилась.', 'Попробовать снова');
 });
 window.addEventListener('wash:progress', ({detail}) => updateHud(detail));
 window.addEventListener('wash:turned', () => water(false));
