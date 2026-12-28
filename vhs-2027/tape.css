@@ -1,0 +1,16 @@
+.world:not(.has3d) .tape{transform:translate(-50%,-50%);filter:none;overflow:visible;container-type:inline-size}
+.tape-solid{position:absolute;inset:0;transform-style:preserve-3d;transform:perspective(650px) rotateZ(-10deg) rotateX(38deg) rotateY(-27deg);transition:transform .28s;pointer-events:none;--depth:13cqw;--half:6.5cqw;--halfheight:27.78cqw}
+.tape:hover .tape-solid{transform:perspective(650px) rotateZ(-7deg) rotateX(44deg) rotateY(-33deg)}
+.tape-face{position:absolute;display:block;backface-visibility:hidden;box-sizing:border-box;border:1px solid #080909;box-shadow:inset 0 1px 2px #797a7460;overflow:hidden}
+.tape-front,.tape-back{inset:0;border-radius:4px;background:#242525}
+.tape-front{transform:translateZ(var(--half));box-shadow:0 2px 6px #0006}
+.tape-back{transform:rotateY(180deg) translateZ(var(--half));background:repeating-linear-gradient(90deg,#2c2d2c 0 2px,#252625 2px 5px)}
+.tape-edge{left:0;top:50%;width:100%;height:var(--depth);margin-top:calc(-1 * var(--half));background:linear-gradient(180deg,#565653 0%,#323332 10%,#1d1e1d 15%,#292a29 49%,#101110 51%,#424341 59%,#252625 100%)}
+.tape-top{transform:translateY(calc(-1 * var(--halfheight))) rotateX(90deg)}
+.tape-bottom{transform:translateY(var(--halfheight)) rotateX(-90deg)}
+.tape-end{width:var(--depth);height:100%;left:50%;top:0;margin-left:calc(-1 * var(--half));background:repeating-linear-gradient(0deg,#292a28 0 3px,#41423f 3px 4px,#252625 4px 8px);box-shadow:inset 0 0 0 3px #1c1d1b,inset 0 1px 2px #757672}
+.tape-left{transform:translateX(-50cqw) rotateY(-90deg)}
+.tape-right{transform:translateX(50cqw) rotateY(90deg)}
+.tape-bottom:after{content:'';position:absolute;inset:21% 5%;border:1px solid #111;border-radius:2px;background:repeating-linear-gradient(90deg,#2c2d29 0 2px,#20211f 2px 5px)}
+.tape-shadow{position:absolute;inset:16% -4% -13% 3%;background:#0009;filter:blur(11px);transform:rotate(-9deg);border-radius:8px;pointer-events:none}
+.world.has3d .tape-solid,.world.has3d .tape-shadow{display:none}

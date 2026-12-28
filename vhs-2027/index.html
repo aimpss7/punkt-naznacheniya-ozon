@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170e09">
+<title>Утренник · Домашняя видеотека</title>
+<link rel="stylesheet" href="tape.css">
+<link rel="stylesheet" href="room.css?v=18">
+<script defer src="vhs-sound.js?v=15"></script>
+<script defer src="player.js?v=18"></script>
+<link rel="stylesheet" href="glass.css?v=3"></head>
+<body data-state="room">
+<main>
+  <div class="camera"><div class="world">
+    <picture class="room"><img src="winter-oak.webp" width="1024" height="1536" fetchpriority="high" alt="Ёлка, гирлянда и телевизор с мягким Захаром"></picture>
+    <div class="case" aria-hidden="true"><div class="tv"></div></div>
+    <div class="deck" aria-hidden="true"></div>
+    <div class="shelf-toy" aria-hidden="true"><img src="shelf.webp" class="figure" alt=""></div>
+    <div class="brand" role="img" aria-label="OZON"></div>
+    <i class="lamp"></i>
+    <div id="slot"><i></i></div>
+    <div id="screen">
+      <video playsinline preload="none" id="film"></video>
+      <section id="index" aria-label="Содержание кассеты" hidden>
+        <header>VHS <span>SP</span></header>
+        <button id="recording">Утренник<time>00:55</time></button>
+        <button id="sasha" hidden>От Саши</button>
+      </section>
+      <div id="card" hidden><span>С Новым годом!</span><img id="photo" hidden alt="Общий снимок с утренника в офисе Ozon"></div>
+      <div id="lyrics" aria-label="Титры"></div>
+      <output id="level" hidden><span>VOL</span><i></i><b></b></output>
+      <div id="osd" hidden><span id="mode"></span><span id="counter"></span></div>
+      <div class="tracking"></div>
+      <canvas width="170" height="105" id="snow"></canvas>
+    </div>
+    <div class="viewer" aria-hidden="true"></div>
+    <button id="approach" aria-label="Подойти к телевизору"></button>
+    <button class="tape" id="tape" aria-label="Взять кассету">
+      <span class="tape-shadow"></span>
+      <span class="tape-solid">
+        <span class="tape-face tape-back"></span>
+        <span class="tape-face tape-edge tape-top"></span>
+        <span class="tape-face tape-edge tape-bottom"></span>
+        <span class="tape-face tape-end tape-left"></span>
+        <span class="tape-face tape-end tape-right"></span>
+        <span class="tape-face tape-front"><img decoding="async" src="pen.webp" alt="Утренник Ozon"></span>
+      </span>
+    </button>
+  </div>
+  </div>
+  <footer>
+    <div id="message" role="status"></div>
+    <button id="action">Подойти к телевизору</button>
+    <a id="save" hidden download="Ozon-2027.jpg">Сохранить открытку</a>
+    <div id="controls" role="group" aria-label="Пульт видеомагнитофона" hidden>
+      <div class="panel"><i></i><b>VHS</b></div>
+      <button id="up">Вверх</button>
+      <button id="rewind">Сначала</button>
+      <button id="pause">Выбрать</button>
+      <div class="volume" role="group" aria-label="Громкость">
+        <button id="quieter" aria-label="Уменьшить громкость">−</button>
+        <button id="louder" aria-label="Увеличить громкость">+</button>
+      </div>
+      <button id="down">Вниз</button>
+      <button id="stop">Меню</button>
+    </div>
+  </footer>
+</main>
+</body></html>
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

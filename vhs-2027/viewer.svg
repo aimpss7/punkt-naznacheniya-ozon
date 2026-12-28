@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 270">
+<defs>
+ <linearGradient id="coat" x2=".95" y2=".5">
+  <stop stop-color="#657185"/><stop offset=".35" stop-color="#272631"/><stop offset="1" stop-color="#171520"/>
+ </linearGradient>
+ <linearGradient id="hair" x2=".96" y2=".28">
+  <stop stop-color="#797175"/><stop offset=".26" stop-color="#302423"/><stop offset=".76" stop-color="#171319"/><stop offset="1" stop-color="#251b1a"/>
+ </linearGradient>
+ <linearGradient id="skin" x2=".94" y2=".35">
+  <stop stop-color="#c1b5b4"/><stop offset=".34" stop-color="#aa8777"/><stop offset=".73" stop-color="#765147"/><stop offset="1" stop-color="#42302b"/>
+ </linearGradient>
+</defs>
+<path fill="url(#hair)" d="M92 207C136 168 106 88 140 53Q161 31 189 42C219 37 241 74 239 114S258 176 266 193Q213 222 92 207Z"/>
+<path fill="url(#coat)" d="M74 279Q76 218 96 205C114 193 141 193 156 171L203 170C226 200 256 184 273 218Q281 236 286 279Z"/>
+<path fill="#745043" d="M160 132Q169 169 143 182Q156 208 178 214Q206 200 215 181Q195 178 199 128Z"/>
+<g transform="rotate(-7 179 110)">
+ <path fill="url(#skin)" d="M140 96Q143 62 174 59Q218 63 217 104L207 134Q190 157 174 159Q161 159 149 137Z"/>
+ <path fill="#392521" opacity=".8" d="M142 99Q151 91 166 100L165 106L146 104ZM179 99Q194 89 208 95L202 102L181 104ZM161 131Q173 127 188 130Q175 140 161 131Z"/>
+ <path fill="#edcfb8" opacity=".65" d="M170 100L161 121L176 119ZM145 110L160 111L151 124Z"/>
+ <path fill="url(#hair)" d="M190 53C168 98 123 67 142 154Q109 58 179 44Z"/>
+</g>
+<path fill="url(#hair)" d="M184 50C182 77 219 80 213 122S228 169 215 223C268 175 226 142 236 100Q229 34 184 50ZM143 74C121 128 167 176 124 220C129 178 106 178 119 134Z"/>
+<path fill="#b7c8d6" opacity=".7" d="M109 177C132 139 99 53 176 41C119 67 141 113 109 177ZM78 244Q79 200 126 197Q94 213 78 244Z"/>
+</svg>
