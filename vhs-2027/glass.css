@@ -1,14 +1,3 @@
-.viewer{position:absolute;left:30.6%;top:11.9%;width:31.8%;height:37.65%;pointer-events:none;overflow:hidden;border-radius:16% / 11%;clip-path:ellipse(68% 63% at 50% 44%);opacity:.48;transition:opacity .55s;mask-image:radial-gradient(ellipse 66% 80% at 51% 49%,black 40%,transparent 78%)}
-.viewer:after{content:"";position:absolute;inset:0;background:url(viewer.svg) center/100% 100% no-repeat;transform:translate(3%,8%) scale(1.09);transform-origin:50% 80%;filter:blur(.68cqw);transition:transform 1.65s cubic-bezier(.36,.06,.18,1)}
-[data-state=room] .viewer:after{transform:translate(4%,2%) scale(.71)}
-#screen.on + .viewer{opacity:.066}
-@media(prefers-reduced-motion:no-preference){
- .viewer:after{animation:head 8.7s ease-in-out 2 alternate}
- #screen.on + .viewer:after{animation-play-state:paused}
-}
-@keyframes head{0%{translate:-1.6% 1.1%}47%{translate:.35% -.85%}100%{translate:1.2% .4%}}
-@media(prefers-reduced-motion:reduce){.viewer:after{transition:none}}
-/* Let the camera settle on arrival. The reflection keeps moving independently. */
 [data-state=near] .camera{animation:none}
 
 /* Stage origin at (0,488) of the portrait background. */
@@ -22,7 +11,6 @@
 .shelf-toy{left:33.9%;top:-15.95%;width:13%;pointer-events:none}
 .shelf-toy:before{content:'';position:absolute;inset:83% 19% 8%;background:radial-gradient(ellipse,#09070a 5%,transparent 67%)}
 .case:after{content:'';position:absolute;left:8%;width:84%;height:1%;top:99.55%;background:linear-gradient(90deg,transparent,#150906c9 12%,#120904ad 88%,transparent);border-radius:50%}
-.viewer{opacity:.39}
 .shelf-toy .figure{position:relative;display:block;width:100%;filter:brightness(.94)}
 .deck{left:39.25%;width:23.5%;height:7.8%;top:65.28%;border-radius:.5cqw;background:linear-gradient(#160f13a8,transparent 29%),url(assets/vcr-face.webp) center/100% 100%;box-shadow:0 .45cqw .32cqw #0d0708}
 .lamp{left:40.76%;top:70.92%;width:.36%}
@@ -30,22 +18,22 @@
 .tape{left:51%;top:88.5%}
 #approach{left:28%;top:2%;width:46%;height:73%}
 .brand{left:48.6%;width:4.8%;top:52.55%;height:1.55%}
-#screen,.viewer{left:32.7%;top:9.55%;width:36.55%;height:39.9%}
+#screen{left:32.7%;top:9.55%;width:36.55%;height:39.9%}
 #screen.on:before{transform:scaleX(-1);animation:none}
 @media (orientation:portrait){.world{transform:translate(-51%,-50%);top:max(51%,var(--floor-limit))}}
 @media (orientation:landscape){[data-state=room] .world{transform:translate(-50%,-50%) scale(var(--far)) translate(-1%,14%)}}
 @media (orientation:portrait) and (max-height:660px){[data-state=near] footer{padding-bottom:max(2.4dvh,env(safe-area-inset-bottom))}[data-state=near] #action{font-size:16px}.tape{top:87.45%}}
 /* The same tape starts on the cabinet, then moves into the viewer's hands. */
-#tape {animation:none;cursor:grab}
+#tape {animation:none;cursor:grab;-webkit-touch-callout:none}
+#tape.held{cursor:grabbing}
+[data-state=room]:has(#tape.held) .camera{animation-play-state:paused}
+#slot.open{box-shadow:inset 0 2px 3px #000}
+#slot i{transition-duration:.12s}
 #tape .tape-front{background:#0d39a2}
 #approach {cursor:zoom-in;top:3%;height:72%}
-[data-state=room] #tape {left:34%;top:57.6%;transform:translate(-50%,-50%) scale(.63)!important}
-[data-state=room] #tape .tape-solid{transform:perspective(660px) rotateX(69deg) rotateZ(-7deg)!important}
 [data-state=room] #tape .tape-shadow{inset:47% -5% 13%;filter:blur(3px);transform:rotate(-3deg)}
 #tape .tape-end,#tape .tape-edge{background:linear-gradient(#1b5bde,#0c2885 25%,#071540 44%,#183cbc 54%,#0b2776);filter:none}
 #tape .tape-bottom:after{background:linear-gradient(#15277e,#103bba);border-color:#081452}
-#tape.lifting{transition:left .85s .39s ease-in-out,top .86s .46s cubic-bezier(.39,-.45,.34,1),transform .8s .45s}
-#tape.lifting .tape-solid{transition:transform .75s .43s}
 #controls.single{grid-template-columns:1fr 1.15fr;width:min(224px,84vw)}
 #index:has(#sasha[hidden]) {inset:24% 8%;grid-template-rows:1fr 1fr}
 #card{position:absolute;inset:0;display:grid;place-items:center;background:#111426;color:#fff4d5}

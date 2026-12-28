@@ -173,41 +173,57 @@ new ResizeObserver(frameRoom).observe(document.querySelector('main'))
 frameRoom()
 requestAnimationFrame(() => requestAnimationFrame(() => world.classList.add('framed')))
 
-// Progress 0 is in hand, 0.72 is the lip of the slot, 1 is inside.
-let distance, depth
+// The button's layout box stays in the hand position. Shelf, hand and
+// loading poses only transform it. Camera zoom affects all three equally.
+let distance, depth, shelfX, shelfY, slotHalf, cassetteWidth, tapeHeight
+let pickup = 0, handoff = 0
 function measure() {
-  distance = slot.offsetTop + slot.offsetHeight / 2 - tape.offsetTop
-  depth = tape.offsetWidth * .032
+  const centre = slot.offsetTop + slot.offsetHeight / 2
+  distance = centre - tape.offsetTop
+  shelfX = -.17 * world.clientWidth
+  shelfY = .576 * world.clientHeight - tape.offsetTop
+  cassetteWidth = tape.offsetWidth
+  tapeHeight = tape.offsetHeight
+  slotHalf = slot.offsetHeight / 2
+  depth = cassetteWidth * .046
 }
 new ResizeObserver(() => {
-  if (!tape.hidden) {
-    measure()
-    pose(progress, offset)
-  }
-}).observe(tape)
+  if (tape.hidden) return
+  measure()
+  if(state === 'room' && !drag) pose(0,shelfX,1,shelfY)
+  else pose(progress, offset, pickup, handoff)
+}).observe(world)
 
-function pose(value, side = 0) {
+function pose(value, side = 0, shelf = 0, extraY = 0) {
   progress = value
   offset = side
+  pickup = shelf
+  handoff = extraY
   const lift = Math.min(1, value / .72)
   const feed = Math.max(0, (value - .72) / .28)
-  const scale = 1 - .5 * lift - .025 * feed
-  const y = distance * lift
-  const reach = depth * lift * (1 - feed)
-  tape.style.transform = 'translate(-50%,-50%) translate3d(' + side + 'px,' + (y + reach) + 'px,0) scale(' + scale + ')'
-  solid.style.transform = 'perspective(650px) rotateZ(' + (-8 + 8*lift) + 'deg) rotateX(' + (24 + 54*lift + 12*feed) + 'deg) rotateY(' + (-14 + 14*lift) + 'deg)'
-  shadow.style.opacity = 1 - lift
-  tape.style.clipPath = feed > 0 ? 'inset(' + (25 + 40*feed) + '% -10% -10%)' : 'none'
-  slot.classList.toggle('open', value > .59 && value < .99)
+  const scale = 1 - .5 * lift - .015 * feed - .37 * shelf
+  // At the lip the leading edge meets the top of the aperture. The deck
+  // then draws the rear edge through that same fixed line.
+  const y = distance * lift + depth * lift * (1 - 3.05 * feed) + extraY
+  const tilt = 24 + 49 * lift + 14 * feed + 45 * shelf
+  tape.style.transform = 'translate(-50%,-50%) translate3d(' + side + 'px,' + y + 'px,0) scale(' + scale + ')'
+  solid.style.transform = 'perspective(650px) rotateZ(' + (-8 + 8*lift + shelf) + 'deg) rotateX(' + tilt + 'deg) rotateY(' + (-14 * (1-lift-shelf)) + 'deg)'
+  shadow.style.opacity = Math.max(0,1-lift)
+  const cut = tapeHeight / 2 + (distance - slotHalf - y) / scale
+  tape.style.clipPath = feed >= 1 ? 'inset(100% 0 0)' : feed > 0 ? 'inset(' + cut + 'px -12% -20%)' : 'none'
+  slot.classList.toggle('open', value > .545 && value < .99)
 }
 
-function move(target, duration, done) {
+function move(target, duration, done, toShelf = false) {
   cancelAnimationFrame(motion)
-  const start = performance.now(), from = progress, x = offset
+  const start = performance.now(), from = progress, x = offset, y = handoff, held = pickup
   function step(now) {
     const fraction = Math.min(1, Math.max(0, (now-start)/duration))
     const ease = fraction * fraction * (3 - 2*fraction)
-    pose(from + (target-from)*ease, x*(1-ease))
+    const remain = 1 - ease
+    const arc = !toShelf && held && target===0 ? -cassetteWidth * .24 * Math.sin(ease*Math.PI) : 0
+    pose(from + (target-from)*ease, x*remain+(toShelf?shelfX*ease:0),
+      held*remain+(toShelf?ease:0), y*remain+(toShelf?shelfY*ease:0)+arc)
     if (fraction < 1) motion = requestAnimationFrame(step)
     else done?.()
   }
@@ -242,27 +258,23 @@ function snow(duration) {
 }
 
 function approach() {
-  if(state !== 'room') return
-  if(!reduced) {
-    tape.classList.add('lifting')
-    setTimeout(()=>tape.classList.remove('lifting'),1460)
-  }
+  if (state !== 'room' || drag) return
   render('near')
   measure()
-  pose(0)
+  move(0,reduced ? 1 : 970)
   vhsSound('key')
 }
 function insert() {
-  if (state !== 'near') return
+  if (state !== 'near' && state !== 'room') return
   drag = null
-  tape.classList.remove('held','lifting')
+  tape.classList.remove('held')
   render('loading')
+  measure()
   vhsSound('key')
-  move(.72, reduced ? 50 : Math.max(80,580*(1-progress/.72)), () => {
+  move(.72, reduced ? 50 : Math.max(130,580*(1-progress/.72)), () => {
     vhsSound('insert')
     navigator.vibrate?.(16)
-    // The transport catches, pauses against the spring and pulls the tape in.
-    move(.755, reduced ? 20 : 100, () => move(1, reduced ? 60 : 385, () => {
+    move(.755, reduced ? 20 : 100, () => move(1, reduced ? 60 : 445, () => {
       crt.classList.add('on')
       snow(520)
       setTimeout(() => render('ready'), 500)
@@ -273,62 +285,65 @@ get('approach').onclick = approach
 get('action').onclick = () => state === 'room' ? approach() : insert()
 function stepBack() {
   if (state !== 'near') return
-  cancelAnimationFrame(motion)
   drag = null
-  tape.classList.remove('lifting','held')
-  pose(0)
-  slot.classList.remove('open')
+  tape.classList.remove('held')
   render('room')
+  move(0,reduced ? 1 : 600,null,true)
 }
 slot.onclick = () => state === 'room' ? approach() : insert()
 tape.onpointerdown = event => {
-  if (drag || event.button !== 0) return
-  const fromShelf = state === 'room'
-  if (fromShelf) approach()
-  if (state !== 'near') return
+  if (drag || event.button !== 0 || !['room','near'].includes(state)) return
   cancelAnimationFrame(motion)
+  measure()
   tape.setPointerCapture(event.pointerId)
-  const ratio = tape.parentNode.getBoundingClientRect().width/tape.parentNode.offsetWidth
-  if (!fromShelf) {tape.classList.remove('lifting');vhsSound('key')}
-  tape.classList.add('held','returned')
-  drag = {fromShelf,id:event.pointerId,x:event.clientX,y:event.clientY,ratio,initial:progress,side:offset,moved:false,
-    travel:(tape.offsetTop-slot.offsetTop)*ratio, slotWidth:slot.offsetWidth}
+  const r = tape.getBoundingClientRect()
+  drag = {id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,
+    startX:(event.clientX-r.left-r.width/2)/r.width,
+    startY:(event.clientY-r.top-r.height/2)/r.height,
+    width:r.width, height:r.height, fromShelf:state==='room',angle:pickup}
+  tape.classList.add('held')
+  vhsSound('key')
 }
-tape.onpointermove = event => {
+function steer(event) {
   if (drag?.id !== event.pointerId) return
-  const dx = event.clientX-drag.x, dy = drag.y-event.clientY
+  const dx = event.clientX-drag.x, dy = event.clientY-drag.y
   if (Math.hypot(dx,dy)>6) drag.moved = true
+  if (!drag.moved) return
+  const r = slot.getBoundingClientRect()
+  const ratio = r.width / slot.offsetWidth
+  const x = (event.clientX - drag.startX*drag.width - r.left - r.width/2) / ratio
+  const y = (event.clientY - drag.startY*drag.height - r.top - r.height/2) / ratio
+  const tolerance = slot.offsetWidth * .55
   if (drag.fromShelf) {
-    if (!drag.moved) return
-    tape.classList.remove('lifting')
-    const r=slot.getBoundingClientRect()
-    const dist=Math.hypot(event.clientX-r.left-r.width/2,event.clientY-r.top-r.height/2)
-    if (dist<Math.max(28,r.width*.52)) {insert();return}
-    const k=world.getBoundingClientRect().width/world.offsetWidth
-    const lift=Math.max(0,Math.min(.7,.72*(1-(event.clientY-r.top)/(-distance*k))))
-    pose(lift,(event.clientX-r.left-r.width/2)/k)
+    // Keep the receiver still while the finger moves the cassette off the shelf.
+    const gap = Math.hypot(x,y-depth)
+    const blend = Math.min(1,gap/Math.hypot(shelfX,shelfY-distance-depth))
+    pose(.72*(1-blend),x,blend,(distance+depth)*blend+y-depth)
+    if (gap < tolerance*.86) insert()
     return
   }
-  const {travel,slotWidth} = drag
-  const lift = Math.max(0,Math.min(1,drag.initial/.72+dy/travel))
-  const side = Math.max(-travel,Math.min(travel,drag.side+dx/drag.ratio))
-  const aligned = Math.abs(side) < slotWidth * .5
-  const travelLimit = aligned ? lift : Math.min(lift,.74)
-  pose(.72*travelLimit,side*(1-.65*travelLimit))
-  if (aligned && lift > .90) {
-    tape.releasePointerCapture(event.pointerId)
-    insert()
-  }
+  const aligned = Math.abs(x) < tolerance
+  const lift = Math.min(aligned ? 1 : .72, Math.max(0,1-y/(-distance)))
+  const pull = aligned ? lift*lift : 0
+  const rest = drag.angle * Math.max(0,1-Math.hypot(dx,dy)/70)
+  const travel = lift*(1-rest)
+  pose(.72*travel, x*(1-.83*pull*(1-rest)),rest,
+       (distance+y)*rest)
+  if (aligned && travel > .90) insert()
 }
+tape.onpointermove = steer
 function release(event) {
   if (drag?.id !== event.pointerId) return
-  tape.classList.remove('held')
-  const clicked = !drag.moved
-  const fromShelf = drag.fromShelf
+  if (event.type === 'pointerup') steer(event)
+  if (!drag) return
+  const {moved,fromShelf} = drag
   drag = null
-  if (fromShelf && clicked) return
-  if (event.type === 'pointerup' && (clicked || (progress>.44 && Math.abs(offset)<slot.offsetWidth*.32))) insert()
-  else move(0,260)
+  tape.classList.remove('held')
+  if (event.type === 'pointerup') {
+    if (!moved) return fromShelf ? approach() : insert()
+    if (progress>.42 && Math.abs(offset)<slot.offsetWidth*.52) return insert()
+  }
+  move(0,reduced ? 1 : 260,null,fromShelf)
 }
 tape.onpointerup = tape.onlostpointercapture = tape.onpointercancel = release
 tape.onclick = event => { if (!event.detail) state === 'room' ? approach() : insert() }
@@ -351,7 +366,7 @@ function play() {
 function startFilm(at = 0) {
   if (state !== 'ready' && state !== 'card') return
   resetSignal()
-  if (!video.hasAttribute('src')) video.src = './full.mp4'
+  if (!video.hasAttribute('src')) video.src = './full.mp4?v=2'
   setDeckVolume(video, volume / 100)
   if (video.error) video.load()
   video.currentTime = typeof at === 'number' ? at : 0
@@ -427,3 +442,5 @@ document.onkeydown = event => {
   }
 }
 render('room')
+measure()
+pose(0,shelfX,1,shelfY)
