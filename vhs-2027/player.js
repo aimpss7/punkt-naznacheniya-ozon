@@ -67,7 +67,7 @@ function showCard() {
   resetSignal()
   vhsSound('stop')
   render('card')
-  prepareOfflineCopy()
+  warmBook()
   measure()
   pose(1)
   move(.765, reduced ? 1 : 560)
@@ -169,7 +169,7 @@ document.addEventListener('visibilitychange',() => {
 
 function updateCounter() {
   const seconds = Math.floor(video.currentTime || 0)
-  if(state==='playing' && video.duration-seconds<4) prepareOfflineCopy()
+  if(state==='playing' && video.duration-seconds<4) warmBook()
   get('counter').textContent = '0:' + String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0')
 }
 video.ontimeupdate = updateCounter
@@ -194,6 +194,7 @@ function resetSignal() {
 
 function render(next, message = '') {
   state = document.body.dataset.state = next
+  if(state!=='card' && get('book').open)get('book').close()
   window.setRoomMusic?.(state)
   const loaded = ['ready','playing','card'].includes(state)
   get('message').textContent = message
@@ -350,6 +351,7 @@ function snow(duration) {
 
 function approach() {
   if (state !== 'room' || drag) return
+  if(!personalStart)loadStudio()
   sharpen(tape.querySelector('img'))
   sharpenSurface('label')
   shelfTap = null
@@ -547,7 +549,7 @@ function startFilm(at = 0) {
   crt.classList.add('locking')
   displayMode('▶ PLAY')
   vhsSound('play')
-  snow(820)
+  snow(440)
   play()
 }
 video.onerror = () => {
@@ -563,7 +565,7 @@ video.onplaying = () => {
     clearTimeout(lockTimer)
     lockTimer = setTimeout(() => crt.classList.remove('locking'),900)
   }
-  displayMode('▶ PLAY',1300)
+  displayMode('▶ PLAY',video.currentTime<1 ? 650 : 1300)
 }
 video.onpause = () => {
   clearTimeout(captionTimer)
@@ -599,6 +601,7 @@ get('rewind').onclick = () => {
   if (video.paused) play()
 }
 document.onkeydown = event => {
+  if(get('book').open)return
   if(document.body.hasAttribute('data-standby'))return
   if (event.key === 'Escape') {
     if (state === 'playing' || state === 'card') returnToMenu()
@@ -622,20 +625,175 @@ render('room')
 measure()
 pose(0,shelfX,1,shelfY)
 
-// A local file: link opens as an image instead of downloading on Chromium.
-// Only fetch the offline print copy near the end. The network build uses the JPEG.
-let printUrl, printLoader
-function prepareOfflineCopy(){
- if(location.protocol !== 'file:' || printLoader || printUrl) return
- window.preparePrint = data=>{
-   const bytes = Uint8Array.from(atob(data), c=>c.charCodeAt(0))
-   printUrl=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))
-   save.href=printUrl
-   printLoader.remove()
-   delete window.preparePrint
- }
- printLoader=document.createElement('script')
- printLoader.src='assets/print.js?v=quick6'
- printLoader.onerror=()=>{save.target='_blank';save.textContent='Открыть альбом'}
- document.head.append(printLoader)
+// The studio title and ornaments only exist while the VCR is cued.
+let studioLoaded=false
+function loadStudio(){
+  if(studioLoaded || personalStart)return
+  studioLoaded=true
+  menu.classList.add('studio')
+  const cover=get('recording')
+  cover.insertAdjacentHTML('beforeend','<i class="orn"><b></b></i><i class="orn pink"><b></b></i><i class="orn gold"><b></b></i><i class="frost"></i><i class="glint"></i><i class="glint second"></i><strong class="start">▶ PLAY</strong>')
+  const title=new Image()
+  title.className='silver'
+  title.alt='Утренник Ozon'
+  title.onload=()=>{
+    cover.querySelector('span').hidden=true
+    cover.append(title)
+  }
+  title.src='assets/studio.webp'
+  const frost=cover.querySelector('.frost')
+  for(let i=0;i<32;i++){
+    const dot=document.createElement('i')
+    dot.textContent=i%5?'•':'❄'
+    dot.style.left=(i*37%100)+'%'
+    dot.style.setProperty('--rest',(i*43%98)+'%')
+    dot.style.animationDuration=(4.5+i%6*.72)+'s'
+    dot.style.animationDelay=-(i*1.43)+'s'
+    dot.style.opacity=.4+i%4*.18
+    frost.append(dot)
+  }
 }
+
+// Reframe the existing live dance, keeping the soundtrack and caption timing intact.
+function frameDance(){
+  const t=video.currentTime
+  const shot=t<2.1?'right':t<4.04?'left':''
+  if(video.dataset.shot!==shot) video.dataset.shot=shot
+}
+for(const event of ['timeupdate','seeking','seeked','playing','loadedmetadata'])video.addEventListener(event,frameDance)
+
+// On phones, have the JPEG ready before tapping so the native sheet can
+// open synchronously. A long press remains possible in embedded browsers.
+const people=['Лена','Марина','Катя','Маша','Лида','Настя','Лиза','Саша']
+const book=get('book'),prints=get('prints'),big=get('enlarged'),portrait=get('portrait')
+const take=get('takePrint'),hint=get('photoHint'),back=get('backBook')
+const mobile=matchMedia('(pointer:coarse)').matches || /iPhone|iPad|Android/i.test(navigator.userAgent)
+const apple=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)
+const albumSrc=save.href
+const offline=location.protocol==='file:'
+const fileCache=new Map()
+const all=-1
+let chosen=all, selection=0, failedShare=false
+const fileName=i=>i===all?'Звёздочки этого года.jpg':people[i]+'.jpg'
+const source=i=>i===all?albumSrc:'assets/portrait-'+i+'.jpg'
+function canSend(file){
+  try{return mobile && !failedShare && !!navigator.share && !!navigator.canShare?.({files:[file]})}
+  catch{return false}
+}
+const canSendJpeg=canSend(new File(['x'],'photo.jpg',{type:'image/jpeg'}))
+const localReaders=new Map()
+window.receivePhoto=(i,data)=>localReaders.get(i)?.(Uint8Array.from(atob(data),c=>c.charCodeAt(0)))
+window.preparePrint=data=>window.receivePhoto(all,data)
+function offlineBytes(i){
+  return new Promise((resolve,reject)=>{
+    const loader=document.createElement('script')
+    localReaders.set(i,resolve)
+    loader.src=i===all?'assets/print.js':'assets/portrait-'+i+'.js'
+    loader.onload=loader.onerror=()=>{loader.remove();localReaders.delete(i);reject(Error('Missing local photo'))}
+    document.head.append(loader)
+  })
+}
+function preparePhoto(i){
+  if(fileCache.has(i))return fileCache.get(i)
+  const promise=(async()=>{
+    let bytes
+    if(offline)bytes=await offlineBytes(i)
+    else {
+      const res=await fetch(source(i),{priority:'low'})
+      if(!res.ok)throw Error('Missing JPEG')
+      bytes=new Uint8Array(await res.arrayBuffer())
+    }
+    if(bytes[0]!==255||bytes[1]!==216)throw Error('Invalid JPEG')
+    const file=new File([bytes],fileName(i),{type:'image/jpeg'})
+    return {file,url:URL.createObjectURL(file)}
+  })().catch(()=>{fileCache.delete(i);return null})
+  fileCache.set(i,promise)
+  return promise
+}
+let warm=false,coverFile
+function warmBook(){
+  if(warm)return
+  warm=true
+  const thumbnails=new Image()
+  thumbnails.onload=()=>{for(const tile of prints.children)tile.textContent=''}
+  thumbnails.onerror=()=>prints.classList.add('noContactSheet')
+  thumbnails.src='assets/portraits.jpg'
+  if(offline||canSendJpeg)preparePhoto(all).then(item=>{
+    if(item){coverFile=item;save.href=item.url}
+  })
+}
+for(const [i,name] of people.entries()){
+  const tile=document.createElement('button')
+  tile.textContent=name;tile.setAttribute('aria-label',name)
+  tile.style.setProperty('--x',(i%4)*100/3+'%')
+  tile.style.setProperty('--y',i<4?'0%':'100%')
+  tile.style.setProperty('--tilt',[-1.4,1,-1.1,1.3,1,-1.2,1.1,-.8][i]+'deg')
+  tile.onclick=()=>openBook(i)
+  prints.append(tile)
+}
+const nativeHint=apple?'В меню выберите «Сохранить изображение»':'Выберите приложение для фотографий'
+const pressHint='Удерживайте снимок, чтобы сохранить его'
+let currentFile
+async function openBook(i=all,viewAlbum=false){
+  const stamp=++selection
+  chosen=i
+  const grid=i===all&&!viewAlbum
+  warmBook()
+  currentFile=null
+  portrait.removeAttribute('src')
+  portrait.classList.toggle('whole',i===all)
+  portrait.alt=i===all?'Звёздочки этого года':people[i]
+  get('bookTitle').textContent=grid||i===all?'Звёздочки этого года':people[i]
+  prints.hidden=!grid
+  big.hidden=back.hidden=grid
+  take.download=fileName(i)
+  take.removeAttribute('href')
+  take.hidden=false
+  take.textContent='Загружаю…'
+  hint.textContent=''
+  if(!book.open)book.showModal()
+  book.scrollTop=0
+  if(!grid)back.focus({preventScroll:true})
+  else get('closeBook').focus({preventScroll:true})
+  const item=await preparePhoto(i)
+  if(stamp!==selection || !book.open)return
+  currentFile=item
+  const url=item?.url||source(i)
+  if(!grid)portrait.src=url
+  take.href=url
+  const share=item && canSend(item.file)
+  take.textContent=i===all?'Сохранить весь альбом':'Сохранить фото'
+  if(mobile && !share){
+    take.hidden=!grid
+    if(grid)take.textContent='Открыть весь альбом'
+    else hint.textContent=pressHint
+  }else if(share)hint.textContent=nativeHint
+  if(!item&&!grid)hint.textContent='Если снимок не открылся, выберите его ещё раз'
+}
+function sendPhoto(event,i,item){
+  if(!mobile)return
+  event.preventDefault()
+  const fallback=()=>openBook(i,i===all)
+  if(!item||!canSend(item.file))return fallback()
+  try{
+    navigator.share({files:[item.file]}).catch(e=>{
+      if(e.name==='AbortError')return
+      failedShare=true
+      fallback()
+    })
+  }catch{failedShare=true;fallback()}
+}
+get('browse').onclick=()=>openBook()
+get('closeBook').onclick=()=>book.close()
+book.addEventListener('close',()=>{selection++;portrait.removeAttribute('src')})
+book.addEventListener('cancel',e=>{if(prints.hidden){e.preventDefault();openBook()}})
+back.onclick=()=>openBook()
+take.onclick=e=>{
+  if(!take.hasAttribute('href'))return e.preventDefault()
+  sendPhoto(e,chosen,currentFile)
+}
+save.onclick=e=>{
+  if(mobile && !coverFile && canSendJpeg){e.preventDefault();openBook(all,true);return}
+  sendPhoto(e,all,coverFile)
+}
+
