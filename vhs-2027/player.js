@@ -62,8 +62,11 @@ function navigate() {
   vhsSound('select')
   highlight(1-selected)
 }
-function showCard() {
-  if (state !== 'playing' || !video.ended) return
+function showCard(force=false) {
+  if (state !== 'playing' || (!force && !video.ended)) return
+  clearTimeout(limitTimer)
+  chapter=null
+  video.pause()
   resetSignal()
   vhsSound('stop')
   render('card')
@@ -72,7 +75,7 @@ function showCard() {
   pose(1)
   move(.765, reduced ? 1 : 560)
 }
-get('again').onclick = () => startFilm()
+
 get('up').onclick = get('down').onclick = navigate
 get('recording').onclick = startFilm
 get('sasha').onclick = () => startFilm(personalStart)
@@ -82,44 +85,44 @@ const lines = [
   {
     "text": "В лесу родился\nнаш Захар",
     "beats": [
-      4.6,
-      4.73,
-      5.64,
-      6.68,
-      7.18,
-      7.98
+      38.4333,
+      38.5633,
+      39.6133,
+      40.6533,
+      41.0833,
+      42.1533
     ]
   },
   {
     "text": "В лесу он\nжил и рос",
     "beats": [
-      8.37,
-      8.52,
-      9.72,
-      10.49,
-      10.99,
-      11.48,
-      12.05
+      42.4233,
+      42.5533,
+      43.5733,
+      44.2133,
+      44.7433,
+      45.2633,
+      45.8933
     ]
   },
   {
     "text": "На утренник он\nцелый воз",
     "beats": [
-      12.32,
-      12.83,
-      13.69,
-      14.18,
-      15.01,
-      15.74
+      46.2733,
+      46.6733,
+      47.8133,
+      48.2333,
+      49.0733,
+      49.7933
     ]
   },
   {
     "text": "Морковок нам\nпривёз",
     "beats": [
-      16.11,
-      17.14,
-      17.65,
-      19.04
+      50.0933,
+      51.2533,
+      51.6833,
+      52.8833
     ]
   }
 ]
@@ -128,7 +131,7 @@ let currentLine, captionTimer, words = []
 function drawLyrics() {
   clearTimeout(captionTimer)
   const time = video.currentTime
-  if (time < lines[0].beats[0] || time >= 19.125) {
+  if (time < lines[0].beats[0] || time >= 52.9583) {
     if (currentLine) { lyrics.replaceChildren(); currentLine = null; words = [] }
     if (time < lines[0].beats[0] && !video.paused && state === 'playing') {
       captionTimer = setTimeout(drawLyrics, Math.max(50, (lines[0].beats[0] - video.currentTime) * 1000 / video.playbackRate))
@@ -494,6 +497,8 @@ function release(event) {
 tape.onpointerup = tape.onlostpointercapture = tape.onpointercancel = release
 tape.onclick = event => { if (!event.detail) state === 'room' ? approach() : takeTape() }
 function returnToMenu(message = '') {
+  if(chapter && state==='playing' && !message)return showCard(true)
+  chapter=null;clearTimeout(limitTimer)
   cancelAnimationFrame(motion)
   slot.classList.remove('open')
   resetSignal()
@@ -535,12 +540,13 @@ function play() {
   })
 }
 
-function startFilm(at = 0) {
+function startFilm(at = 0,segment = null) {
+  chapter=segment;clearTimeout(limitTimer)
   if (state !== 'ready' && state !== 'card') return
   cancelAnimationFrame(motion)
   slot.classList.remove('open')
   resetSignal()
-  if (!video.hasAttribute('src')) video.src = './full.mp4?v=remote5'
+  if (!video.hasAttribute('src')) video.src = './full.mp4?v=hi8-30-subs'
   setDeckVolume(video, volume / 100)
   if (video.error) video.load()
   video.currentTime = typeof at === 'number' ? at : 0
@@ -585,7 +591,7 @@ video.onended = () => {
 }
 video.onclick = get('pause').onclick = () => {
   if (state === 'ready') return titles[selected].click()
-  if (state === 'card') return startFilm()
+  if (state === 'card') return playChapter('party')
   if (state !== 'playing') return
   clearTimeout(endTimer)
   vhsSound('key')
@@ -595,7 +601,7 @@ video.onclick = get('pause').onclick = () => {
 get('rewind').onclick = () => {
   clearTimeout(endTimer)
   vhsSound('wind')
-  video.currentTime = 0
+  video.currentTime = chapter ? chapter[0]/24 : 0
   displayMode('◀◀ REW',660)
   snow(430)
   if (video.paused) play()
@@ -625,39 +631,27 @@ render('room')
 measure()
 pose(0,shelfX,1,shelfY)
 
-// The studio title and ornaments only exist while the VCR is cued.
+// The studio title is a freeze frame, preloaded on the approach.
 let studioLoaded=false
 function loadStudio(){
   if(studioLoaded || personalStart)return
   studioLoaded=true
   menu.classList.add('studio')
   const cover=get('recording')
-  cover.insertAdjacentHTML('beforeend','<i class="orn"><b></b></i><i class="orn pink"><b></b></i><i class="orn gold"><b></b></i><i class="frost"></i><i class="glint"></i><i class="glint second"></i><strong class="start">▶ PLAY</strong>')
   const title=new Image()
   title.className='silver'
-  title.alt='Утренник Ozon'
+  title.alt='Корпоратив «Утренник»'
   title.onload=()=>{
     cover.querySelector('span').hidden=true
     cover.append(title)
   }
-  title.src='assets/studio.webp'
-  const frost=cover.querySelector('.frost')
-  for(let i=0;i<32;i++){
-    const dot=document.createElement('i')
-    dot.textContent=i%5?'•':'❄'
-    dot.style.left=(i*37%100)+'%'
-    dot.style.setProperty('--rest',(i*43%98)+'%')
-    dot.style.animationDuration=(4.5+i%6*.72)+'s'
-    dot.style.animationDelay=-(i*1.43)+'s'
-    dot.style.opacity=.4+i%4*.18
-    frost.append(dot)
-  }
+  title.src='assets/corporate.webp?v=clean30'
 }
 
 // Reframe the existing live dance, keeping the soundtrack and caption timing intact.
 function frameDance(){
   const t=video.currentTime
-  const shot=t<2.1?'right':t<4.04?'left':''
+  const shot=''
   if(video.dataset.shot!==shot) video.dataset.shot=shot
 }
 for(const event of ['timeupdate','seeking','seeked','playing','loadedmetadata'])video.addEventListener(event,frameDance)
@@ -710,90 +704,181 @@ function preparePhoto(i){
   fileCache.set(i,promise)
   return promise
 }
-let warm=false,coverFile
+// Album and replay are independent once the tape has been played.
+const again=get('again'),browse=get('browse')
+again.textContent='Корпоратив'
+browse.textContent='Открытки'
+save.hidden=true
+
+
+
+const downloadIcon='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>'
+const sheetLink=document.createElement('a')
+sheetLink.id='sheetLink'
+sheetLink.download=fileName(all)
+sheetLink.href=albumSrc
+sheetLink.innerHTML=downloadIcon+'Скачать альбом'
+const binding=book.querySelector('.binding')
+const signed=document.createElement('div')
+signed.className='signed'
+signed.setAttribute('aria-live','polite')
+const label=document.createElement('span')
+signed.append(label,take)
+big.append(signed)
+prints.before(big)
+binding.querySelector('.paperActions').append(sheetLink)
+binding.prepend(back)
+take.innerHTML=downloadIcon
+back.textContent='К фото'
+prints.setAttribute('aria-label','Фотографии с утренника')
+let warmed=false,coverFile,currentFile,lastIndex=0,swipe
 function warmBook(){
-  if(warm)return
-  warm=true
-  const thumbnails=new Image()
-  thumbnails.onload=()=>{for(const tile of prints.children)tile.textContent=''}
-  thumbnails.onerror=()=>prints.classList.add('noContactSheet')
-  thumbnails.src='assets/portraits.jpg'
-  if(offline||canSendJpeg)preparePhoto(all).then(item=>{
-    if(item){coverFile=item;save.href=item.url}
-  })
+ if(warmed)return
+ warmed=true
+ for(const [src,cls] of [['portraits.jpg','loaded'],['autographs.webp','ink'],['stars-line.webp','titled']]){
+  const img=new Image()
+  img.onload=()=>book.classList.add(cls)
+  img.src='assets/'+src
+ }
+ if(canSendJpeg||offline)preparePhoto(all).then(item=>{
+  if(item){coverFile=item;sheetLink.href=item.url}
+ })
 }
 for(const [i,name] of people.entries()){
-  const tile=document.createElement('button')
-  tile.textContent=name;tile.setAttribute('aria-label',name)
-  tile.style.setProperty('--x',(i%4)*100/3+'%')
-  tile.style.setProperty('--y',i<4?'0%':'100%')
-  tile.style.setProperty('--tilt',[-1.4,1,-1.1,1.3,1,-1.2,1.1,-.8][i]+'deg')
-  tile.onclick=()=>openBook(i)
-  prints.append(tile)
+ const tile=document.createElement('button')
+ tile.setAttribute('aria-label',name)
+ tile.innerHTML='<span>'+name+'</span>'
+ tile.style.setProperty('--x',(8+(i%4)*272)*100/832+'%')
+ tile.style.setProperty('--y',(8+(i<4?0:245))*100/298+'%')
+ tile.onclick=()=>openBook(i)
+ prints.append(tile)
 }
-const nativeHint=apple?'В меню выберите «Сохранить изображение»':'Выберите приложение для фотографий'
-const pressHint='Удерживайте снимок, чтобы сохранить его'
-let currentFile
-async function openBook(i=all,viewAlbum=false){
-  const stamp=++selection
-  chosen=i
-  const grid=i===all&&!viewAlbum
-  warmBook()
-  currentFile=null
-  portrait.removeAttribute('src')
-  portrait.classList.toggle('whole',i===all)
-  portrait.alt=i===all?'Звёздочки этого года':people[i]
-  get('bookTitle').textContent=grid||i===all?'Звёздочки этого года':people[i]
-  prints.hidden=!grid
-  big.hidden=back.hidden=grid
-  take.download=fileName(i)
-  take.removeAttribute('href')
-  take.hidden=false
-  take.textContent='Загружаю…'
-  hint.textContent=''
-  if(!book.open)book.showModal()
+function turnPage(dir){
+ if(chosen===all)return
+ openBook((chosen+people.length+dir)%people.length)
+}
+book.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')turnPage(e.key==='ArrowLeft'?-1:1)
+})
+big.addEventListener('touchstart',e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true})
+big.addEventListener('touchend',e=>{
+ if(!swipe)return
+ const dx=e.changedTouches[0].clientX-swipe.clientX
+ const dy=e.changedTouches[0].clientY-swipe.clientY
+ if(Math.abs(dx)>Math.max(42,1.7*Math.abs(dy)))turnPage(dx>0?-1:1)
+ swipe=null
+},{passive:true})
+function openBook(i=lastIndex){
+ const stamp=++selection
+ chosen=i
+ const whole=i===all
+ if(!whole)lastIndex=i
+ warmBook()
+ currentFile=whole?coverFile:null
+ book.classList.toggle('whole',whole)
+ portrait.classList.toggle('whole',whole)
+ portrait.alt=whole?'Звёздочки этого года':people[i]
+ label.textContent=portrait.alt
+ label.style.backgroundPosition='50% '+(100*i/7)+'%'
+ for(const [k,tile] of [...prints.children].entries())tile.setAttribute('aria-pressed',String(i===k))
+ back.hidden=!whole
+ prints.hidden=whole
+ big.hidden=false
+ take.download=fileName(i)
+ take.href=source(i)
+ take.title='Скачать фото — '+portrait.alt
+ take.setAttribute('aria-label',take.title)
+ const press=apple&&(!canSendJpeg||failedShare)
+ take.hidden=whole
+ sheetLink.hidden=whole&&press
+ hint.textContent=whole&&press?'Удерживайте снимок, чтобы сохранить его':''
+ if(!book.open){
+  book.showModal()
   book.scrollTop=0
-  if(!grid)back.focus({preventScroll:true})
-  else get('closeBook').focus({preventScroll:true})
-  const item=await preparePhoto(i)
-  if(stamp!==selection || !book.open)return
-  currentFile=item
-  const url=item?.url||source(i)
-  if(!grid)portrait.src=url
-  take.href=url
-  const share=item && canSend(item.file)
-  take.textContent=i===all?'Сохранить весь альбом':'Сохранить фото'
-  if(mobile && !share){
-    take.hidden=!grid
-    if(grid)take.textContent='Открыть весь альбом'
-    else hint.textContent=pressHint
-  }else if(share)hint.textContent=nativeHint
-  if(!item&&!grid)hint.textContent='Если снимок не открылся, выберите его ещё раз'
+  get('closeBook').focus({preventScroll:true})
+ }
+ if(whole)back.focus({preventScroll:true})
+ const t=prints.children[lastIndex]
+ big.style.setProperty('--x',t.style.getPropertyValue('--x'))
+ big.style.setProperty('--y',t.style.getPropertyValue('--y'))
+ portrait.removeAttribute('src')
+ if(!offline&&!canSendJpeg)portrait.src=source(i)
+ else preparePhoto(i).then(item=>{
+   if(stamp!==selection||!book.open)return
+   currentFile=item
+   portrait.src=take.href=item?.url||source(i)
+ })
 }
 function sendPhoto(event,i,item){
-  if(!mobile)return
+ const fallback=apple&&(failedShare||!canSendJpeg)
+ if(fallback){
   event.preventDefault()
-  const fallback=()=>openBook(i,i===all)
-  if(!item||!canSend(item.file))return fallback()
-  try{
-    navigator.share({files:[item.file]}).catch(e=>{
-      if(e.name==='AbortError')return
-      failedShare=true
-      fallback()
-    })
-  }catch{failedShare=true;fallback()}
+  if(i===all)openBook(all)
+  else hint.textContent='Удерживайте снимок, чтобы сохранить его'
+  return
+ }
+ if(!offline&&(!canSendJpeg||failedShare))return
+ if(item&&(!canSendJpeg||failedShare))return
+ event.preventDefault()
+ const stamp=selection
+ function deliver(ready){
+  if(stamp!==selection||!book.open)return
+  hint.textContent=''
+  if(!ready){hint.textContent='Фото пока недоступно. Попробуйте ещё раз';return}
+  if(canSend(ready.file)){
+   const retry=err=>{
+    if(err.name==='AbortError'||stamp!==selection||!book.open)return
+    if(err.name!=='NotAllowedError')failedShare=true
+    if(apple&&failedShare){openBook(i);hint.textContent='Удерживайте снимок, чтобы сохранить его'}
+    else hint.textContent='Нажмите на стрелку ещё раз'
+   }
+   try{navigator.share({files:[ready.file]}).catch(retry)}catch(e){retry(e)}
+  }else{
+   const link=document.createElement('a')
+   link.href=ready.url;link.download=fileName(i);link.click()
+  }
+ }
+ if(item)return deliver(item)
+ hint.textContent='Загружаю…'
+ preparePhoto(i).then(deliver)
 }
-get('browse').onclick=()=>openBook()
+browse.onclick=()=>openBook()
 get('closeBook').onclick=()=>book.close()
 book.addEventListener('close',()=>{selection++;portrait.removeAttribute('src')})
-book.addEventListener('cancel',e=>{if(prints.hidden){e.preventDefault();openBook()}})
+book.addEventListener('cancel',e=>{if(chosen===all){e.preventDefault();openBook()}})
 back.onclick=()=>openBook()
-take.onclick=e=>{
-  if(!take.hasAttribute('href'))return e.preventDefault()
-  sendPhoto(e,chosen,currentFile)
+take.onclick=e=>sendPhoto(e,chosen,currentFile)
+sheetLink.onclick=e=>sendPhoto(e,all,coverFile)
+// All chapter points are on the same 24fps master. The first play stays continuous.
+let chapter=null, limitTimer=0
+const chapters={
+ party:[0,1789],
+ prints:[1789,2246],
+ message:[2246,3736]
 }
-save.onclick=e=>{
-  if(mobile && !coverFile && canSendJpeg){e.preventDefault();openBook(all,true);return}
-  sendPhoto(e,all,coverFile)
+function armLimit(){
+ clearTimeout(limitTimer)
+ if(!chapter||state!=='playing'||video.paused||video.seeking)return
+ const ms=(chapter[1]/24-video.currentTime)*1000/video.playbackRate
+ if(ms<=29){showCard(true);return}
+ limitTimer=setTimeout(armLimit,Math.min(800,Math.max(8,ms-26)))
 }
+for(const type of ['playing','timeupdate','seeked','ratechange'])video.addEventListener(type,armLimit)
+video.addEventListener('pause',()=>clearTimeout(limitTimer))
+function playChapter(key){
+ if(book.open)book.close()
+ if(state==='room'){loadStudio();render('ready')}
+ if(state!=='card'&&state!=='ready')return
+ startFilm(chapters[key][0]/24,chapters[key])
+}
+again.onclick=()=>playChapter('party')
+get('talk').onclick=()=>playChapter('message')
+const reel=document.createElement('button')
+reel.id='reel'
+reel.textContent='На ТВ'
+reel.setAttribute('aria-label','Смотреть открытки на телевизоре')
+reel.onclick=()=>playChapter('prints')
+sheetLink.before(reel)
+
+
 

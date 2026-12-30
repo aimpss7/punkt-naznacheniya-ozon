@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#170e09">
-<title>Утренник</title>
+<title>Корпоратив «Утренник»</title>
 
 
 
@@ -824,113 +824,139 @@ body[data-state=near][data-shelf] .tape-target {
 #screen #index.studio {display:block;inset:0;overflow:hidden}
 #index.studio header,#index.studio time,#screen #index.studio button:before {display:none}
 #screen #index.studio #recording {
-  width:100%;height:100%;padding:0;position:relative;display:grid;place-items:center;overflow:hidden;
-  color:#fff;background:radial-gradient(ellipse at 50% 62%,#8cddff88,transparent 58%),
-   linear-gradient(#060844,#1433a3 32%,#398cdc 68%,#90dbff 87%,#f7ffff 101%);
+ width:100%;height:100%;padding:0;position:relative;display:grid;place-items:center;overflow:hidden;
+ color:#fffef0;background:#111426;
 }
-#screen #index.studio #recording span {
- position:absolute;z-index:2;margin:0;top:39%;font:italic bold 3.2cqw Georgia,serif
+#screen #index.studio #recording span {margin:0;font:700 2.45cqw Arial,sans-serif}
+#recording .silver {position:absolute;width:100%;height:100%;inset:0;object-fit:fill;pointer-events:none}
+#screen #lyrics {
+ font-family:Arial,Helvetica,sans-serif;font-weight:700;z-index:1;
+ -webkit-text-stroke:.238cqw #110e0a;paint-order:stroke fill;
+ filter:blur(clamp(.27px,.036cqw,.57px)) drop-shadow(.065cqw .04cqw .04cqw #1b175b99);
 }
-#recording .silver {position:absolute;width:82%;height:auto;left:9%;top:24%;z-index:2}
-#recording .orn {
-  --shine:#67b9ff;--base:#1325a8;
-  position:absolute;left:14%;top:13%;width:15%;aspect-ratio:1;border-radius:50%;
-  background:radial-gradient(ellipse 20% 12% at 29% 21%,white,#fff6 60%,transparent 80%),
-  radial-gradient(ellipse at 53% 34%,transparent 49%,#00074899 78%,#fff5 87%),
-  radial-gradient(ellipse at 36% 24%,var(--shine),var(--base) 58%,#120635 75%,var(--shine));
-  box-shadow:inset 0 0 .45cqw #fff9,0 0 .55cqw #dcefff80;transform-origin:50% -150%;
-}
-#recording .orn.pink {--shine:#ffb6e3;--base:#c0065a;left:72%;width:17%;top:10%}
-#recording .orn.gold {--shine:#ffffe1;--base:#de8431;left:63%;width:8%;top:17%}
-#recording .orn:before {content:"";position:absolute;bottom:109%;left:49%;height:400%;width:1px;background:#ffeac4}
-#recording .orn:after {content:"";position:absolute;bottom:98%;left:37%;height:13%;width:26%;background:linear-gradient(90deg,#a17028,#fffcc8,#cc8d36,#fff3ac);border-radius:25%}
-#recording .orn b {position:absolute;inset:0;overflow:hidden;border-radius:50%}
-#recording .orn b:before {
-  content:"";position:absolute;inset:0 -150% 0 -50%;
-  background:repeating-linear-gradient(130deg,transparent 0 9%,#fff7 9.5% 10.5%,#fff2 11% 13%,transparent 13.5% 17%);
-  mask-image:radial-gradient(ellipse at 34% 50%,#000c,transparent 70%)
-}
-#recording .orn b:after {content:"✳";position:absolute;top:21%;left:24%;font:normal 2.9cqw/1 Arial;color:#fff4cb;text-shadow:0 0 .3cqw white}
-#recording .gold b:after {font-size:1.55cqw}
-#recording .frost {position:absolute;inset:0;overflow:hidden}
-.frost i {position:absolute;top:-9%;font:normal 1.1cqw/1 Arial;color:white;text-shadow:0 0 .42cqw white}
-#recording .start {
-  position:absolute;bottom:12%;color:white;font:bold clamp(11px,1.56cqw,26px)/1 monospace;
-  text-shadow:1px 2px #092680,0 0 .48cqw #082d84;letter-spacing:.08em
-}
-#recording .glint {
- position:absolute;z-index:3;left:28%;top:38%;width:11%;aspect-ratio:1;background:white;
- clip-path:polygon(47% 44%,50% 0,54% 44%,100% 50%,54% 55%,50% 100%,46% 55%,0 50%)
-}
-#recording .glint.second {top:57%;left:63%;width:8%;animation-delay:-1.6s}
+#screen #lyrics span:after {color:#ffe66f}
+#screen #osd {filter:blur(clamp(.21px,.032cqw,.48px))}
 @media(prefers-reduced-motion:no-preference) {
- #recording .orn {animation:swayBall 4.5s ease-in-out infinite alternate}
- #recording .pink {animation-delay:-3s}
- #recording .orn b:before {animation:turnGlass 9s linear infinite}
- #recording .orn b:after {animation:turnStar 9s linear infinite}
- #recording .pink b:after {animation-delay:-3s}
- .frost i {animation:studioSnow 6s linear infinite}
- #recording .glint {animation:starFlash 3.4s ease-in-out infinite}
- @keyframes turnGlass {to{transform:translateX(-34%)}}
- @keyframes turnStar {0%,100%{transform:translateX(0)} 32%{transform:translateX(-104%) scaleX(.24)} 33%,66%{opacity:0}67%{transform:translateX(104%) scaleX(.24)}}
- @keyframes swayBall {from{rotate:-2deg}to{rotate:2deg}}
- @keyframes studioSnow {to{transform:translate(-1.6cqw,31cqw) rotate(126deg)}}
- @keyframes starFlash {0%,25%,100%{transform:scale(0)}12%{transform:scale(1) rotate(90deg)}}
+ #recording .silver {animation:slip 9.2s steps(1) infinite}
+ #recording:after {content:"";position:absolute;left:0;right:0;height:1.45%;bottom:6%;opacity:0;
+ background:linear-gradient(transparent,#f4f8ff45 22%,#080d2850 37%,transparent);pointer-events:none;
+ animation:pauseBand 6.4s steps(1) infinite}
+ @keyframes pauseBand {0%,35%,37%,88%,90%,100% {opacity:0} 36%,89% {opacity:.78;transform:translateY(-120%)} 36.5%,89.5% {opacity:.43;transform:none}}
 }
-@media(prefers-reduced-motion:reduce){.frost i {top:var(--rest)}}
+@media(prefers-reduced-motion:no-preference) and (pointer:fine) {
+ .running #lyrics {animation:slip 13s steps(1) infinite}
+ [data-paused] .running #lyrics {animation-play-state:paused}
+}
 #film[data-shot=right] {scale:1.76;transform-origin:95% 47%}
 #film[data-shot=left] {scale:2.13;transform-origin:0% 43%}
 
-/* The linen photo album opens above the room, never over the film. */
-body[data-state=card] #keepsake {display:grid;grid-template-columns:auto auto;gap:0 8px;justify-content:center;justify-items:center}
-body[data-state=card] #browse {
-  grid-column:1/-1;min-height:48px;display:flex;align-items:center;gap:10px;padding:0 22px;
-  color:#fff1cd;font:500 clamp(16px,4.2vw,20px) Rubik,Arial;border:1px solid #dbb984;border-radius:4px;
-  background:linear-gradient(105deg,#163048,#234e6b);box-shadow:0 2px 6px #0007,inset 0 0 0 3px #153451
+/* The linen photo album */
+
+body #keepsake {display:flex;justify-content:center;align-items:center;gap:9px}
+#keepsake #save {display:none}
+body #keepsake button {
+ min-height:46px;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+ padding:0 clamp(10px,3vw,17px);font:500 clamp(13px,3.8vw,16px)/1 Rubik,Arial;
+ color:#fff2d6;background:linear-gradient(#244363,#12293f);border:1px solid #deb977;
+ box-shadow:inset 0 0 0 3px #142c42,0 2px 6px #0007;border-radius:5px;text-shadow:0 1px 3px #010613;
 }
-#browse:before {content:"";width:16px;height:12px;border:2px solid #fff3d4;rotate:-9deg;box-shadow:2px 2px #234562,3px 3px #fff3d4}
-body[data-state=card] #save {position:static;margin:0;text-decoration:none}
+#keepsake button:active {scale:.97}
+#keepsake #again {order:-1}
+#keepsake #browse:before {content:"";width:13px;height:10px;border:1.6px solid currentColor;rotate:-9deg;box-shadow:2px 2px #234562,3px 3px #fff3d4}
+body[data-state=card] #keepsake {animation-delay:.75s}
+
 #book {
-  --cream:#ffedc9;--gold:#e4c78c;
-  position:fixed;inset:0;margin:auto;padding:6px;max-width:none;max-height:none;
-  width:min(100%,max(320px,50dvh));height:100dvh;
-  color:var(--cream);border:1px solid #142133;
-  background:repeating-linear-gradient(90deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(112deg,#183d5b,#17344d 51%,#193956 65%,#112840);
-  background-blend-mode:soft-light,normal;
-  box-shadow:inset 0 0 20px #071628aa,0 0 50px #0009;text-align:center;overscroll-behavior:contain
+ position:fixed;inset:0;margin:auto;max-width:none;max-height:none;width:min(100%,max(320px,50dvh));height:100dvh;
+ padding:max(14px,env(safe-area-inset-top)) 0 max(12px,env(safe-area-inset-bottom));border:0;
+ color:#fff1cf;background:linear-gradient(#050e24a3,#071125c4 22%,#09142adc 76%,#040c1bba),#111c31 url(assets/fir.webp) 50% 50%/cover;
+ box-shadow:0 0 42px #000b;text-align:center;overscroll-behavior:contain
 }
-#book::backdrop {background:#080609bd}
-#book .binding {position:relative;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:1.05dvh;min-height:100%;padding:max(9px,env(safe-area-inset-top)) 8px max(8px,env(safe-area-inset-bottom));border:1px solid #dfbf816e;box-shadow:inset 0 0 0 3px #17314f,inset 0 0 0 4px #dbbd8159}
-#book h2 {margin:0;padding:4px 31px;font:italic 600 clamp(17px,2.85dvh,34px)/1.16 Georgia,'Times New Roman',serif;color:#ffe4ae;text-shadow:0 2px 3px #010811ab}
-#book button,#takePrint {touch-action:manipulation;min-height:44px;background:transparent;color:inherit;border:0;text-decoration:none;cursor:pointer}
-#book #closeBook {position:absolute;right:3px;top:max(3px,env(safe-area-inset-top));width:44px;padding:0;z-index:1;font:29px/1 Arial}
-#prints {width:min(91%,39dvh);display:grid;grid-template-columns:repeat(2,1fr);gap:1.15dvh 6%}
-#prints button {
- position:relative;padding:0;aspect-ratio:272/245;width:100%;background:#fffaed url(assets/portraits.jpg) var(--x) var(--y)/400% 200% no-repeat;
- box-shadow:0 2px 4px #010c1f99;transform:rotate(var(--tilt));color:#273953;font:italic 16px Georgia
-}
-#prints button:before,#prints button:after {content:"";position:absolute;inset:-1% auto auto -1%;width:11%;aspect-ratio:1;clip-path:polygon(0 0,100% 0,0 100%);background:linear-gradient(135deg,#a4854f,#efd197 34%,#b69459 66%)}
-#prints button:after {inset:auto -1% -1% auto;transform:rotate(180deg)}
-#prints button:active {scale:.97}
-#book #prints.noContactSheet button {background-image:none}
-#book .paperActions {display:flex;gap:4px;justify-content:center;align-items:center;flex-wrap:wrap;font:500 clamp(14px,2.1dvh,20px) Rubik,Arial}
-#book #takePrint {display:inline-flex;align-items:center;justify-content:center;background:#ffedcb;color:#102c45;padding:0 18px;box-shadow:0 3px 6px #03142666;border-radius:3px}
-#book #backBook {padding:0 12px}
-#photoHint {font:14px/1.35 Arial;color:#ffefcf;max-width:35ch}
-#photoHint:empty {display:none}
-#enlarged {width:min(94%,84dvh);padding:7px;box-shadow:0 3px 12px #020f2399;background:#fff9eb;rotate:-1deg}
-#book #portrait {display:block;width:100%;aspect-ratio:4/3;pointer-events:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;color:#1c3e58}
+#book::backdrop {background:#080609db}
+#book .binding {position:relative;display:grid;grid-template-columns:100%;justify-items:center;align-content:center;align-items:center;gap:clamp(16px,3.8dvh,42px);min-height:100%}
+#book .binding:before {content:"";position:absolute;inset:0;background:repeating-linear-gradient(#03071410 0 1px,transparent 1px 3px);pointer-events:none}
+#book h2 {margin:0;color:#ffefbc;font:700 18px/1.1 'Courier New',monospace;text-shadow:1px 2px 2px #090616}
+#book.titled h2 {width:86%;aspect-ratio:10;background:url(assets/stars-line.webp) center/contain no-repeat;font-size:0}
+#book button,#book a {touch-action:manipulation;min-height:44px;background:transparent;color:inherit;border:0;text-decoration:none;cursor:pointer;-webkit-tap-highlight-color:transparent;border-radius:0}
+#book a:focus-visible {outline:2px solid #e7ae56}
+#book #closeBook,#book #backBook {position:absolute;top:-9px;min-width:44px;padding:0;z-index:3}
+#book #closeBook {right:5px;font:29px/1 Arial}
+#book #backBook {left:16px;font:600 14px Arial}
+#enlarged {position:relative;width:min(89%,42dvh);padding:clamp(6px,1.05dvh,10px) clamp(6px,1.05dvh,10px) 0;background:#fff9eb;box-shadow:0 7px 17px #01081180,0 1px 2px #040c16;rotate:-1.3deg;touch-action:pan-y pinch-zoom}
+#book #portrait {display:block;width:100%;aspect-ratio:4/3;pointer-events:auto;-webkit-touch-callout:default;user-select:auto;-webkit-user-select:auto;color:transparent}
+#book.loaded:not(.whole) #portrait,#book.loaded #prints button {background:#192233 url(assets/portraits.jpg) var(--x) var(--y)/425% 255.20833% no-repeat}
 #book #portrait.whole {aspect-ratio:3190/1668}
-#book #portrait:not([src]) {visibility:hidden}
+#book.whole #enlarged {padding-bottom:7px;width:95%}
+#book.whole .signed {display:none}
+.signed {position:relative;display:flex;align-items:center;justify-content:center;height:clamp(44px,6.6dvh,75px);color:#1b3153;font:italic 24px Georgia,serif}
+#book.ink .signed span {width:74%;height:100%;background:url(assets/autographs.webp) no-repeat;background-size:auto 800%;font-size:0}
+#book #takePrint {position:absolute;right:-3px;inset-block:0;display:grid;place-items:center;width:46px;color:#1c3058}
+#book #takePrint svg {width:26px;height:26px}
+#prints {width:min(88%,41dvh);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.1dvh,12px)}
+#prints button {position:relative;width:100%;padding:0;aspect-ratio:4/3;font:12px Arial;color:#fceec9;box-shadow:0 2px 5px #030816}
+#book.loaded #prints button span {display:none}
+#prints button[aria-pressed=true]:after {content:"";position:absolute;inset:-3px;border:2px solid #ffe4a0}
+#prints button[aria-pressed=false] {opacity:.85}
+#prints button:active,#book a:active {scale:.96}
+#book .paperActions {display:flex;align-items:center;justify-content:center}
+#book #sheetLink {display:inline-flex;align-items:center;justify-content:center;gap:10px;font:500 clamp(16px,2.1dvh,21px)/1.15 Rubik,Arial;color:#ffe9b7;padding:0 14px}
+#book #sheetLink:hover {text-decoration:underline;text-underline-offset:4px}
+#photoHint {font:14px/1.35 Arial;color:#ffefcf;max-width:32ch;text-shadow:0 1px 3px #000}
+#photoHint:empty {display:none}
 @media(max-width:559px){#book{width:100%}}
-@media(orientation:landscape) and (max-height:520px) and (hover:none), (orientation:landscape) and (max-height:419px) {
- #book {width:100%}
- #prints{width:min(93%,116dvh);grid-template-columns:repeat(4,1fr);gap:2dvh 3%}
- #enlarged{width:min(82%,68dvh)}
- #book h2{font-size:19px}
- #book .binding{gap:1.3dvh}
+@media(max-height:700px){#book .binding{gap:2.7dvh}#book.titled h2{width:min(80%,42dvh)}}
+@media(orientation:portrait) and (max-height:700px){
+ #enlarged {width:min(89%,46dvh)}
+ #prints {width:min(88%,45dvh)}
+ #book .binding:has(#photoHint:not(:empty)) {gap:1.55dvh}
 }
-@media(max-height:650px){#prints{row-gap:5px}#book .binding{gap:5px}}
+@media(orientation:landscape) and (max-height:520px) and (hover:none), (orientation:landscape) and (max-height:440px) {
+ #book {width:100%;padding-inline:max(14px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-right))}
+ #book:not(.whole) .binding{grid-template-columns:52% 48%;grid-template-rows:auto auto auto auto;gap:3.2dvh 0}
+ #book #enlarged {grid-area:1/1/5/2;width:min(91%,88dvh)}
+ #book.titled h2 {width:86%}
+ #book #prints {width:88%;gap:8px}
+ #book #closeBook {right:-7px}
+ #book.whole #enlarged{grid-area:auto;width:min(80%,98dvh)}
+}
+
+
+body #keepsake {
+  width:min(92%,350px);margin:0 auto;display:grid;grid-template-columns:1fr;gap:0;align-items:stretch;
+  padding:0 15px;border:1px solid #e8d0959c;border-radius:4px;box-shadow:0 4px 11px #070d18a1;
+  background:repeating-linear-gradient(#060b151c 0 1px,transparent 1px 3px),linear-gradient(116deg,#182e47fa,#0a172efc);
+}
+body #keepsake button {
+  justify-content:flex-start;gap:14px;border:0;border-bottom:1px solid #eee4c635;
+  background:none;border-radius:0;box-shadow:none;padding:0 6px;min-height:clamp(46px,6.1dvh,57px);
+  text-align:left;font:600 clamp(16px,2.1dvh,19px)/1.1 Arial,sans-serif;color:#fff4d7
+}
+body #keepsake #talk {border:0}
+body #keepsake button:hover,body #keepsake button:focus-visible {text-decoration:none;color:#ffdd92}
+body #keepsake #again:before,body #keepsake #talk:before {
+ content:"";width:13px;height:14px;background:#ffe4a4;clip-path:polygon(10% 0,100% 50%,10% 100%)
+}
+body #keepsake #browse:before {box-sizing:border-box;width:13px;height:10px;border-color:#ffe4a4}
+body #keepsake button:after {margin-left:auto;color:#ebdfbdbd;font:normal 14px 'Courier New',monospace}
+#again:after {content:"01:15"}
+#talk:after {content:"01:02"}
+#browse:after {content:"8 фото"}
+body[data-state=card] #keepsake {animation-delay:.15s}
+#book #reel {display:inline-flex;align-items:center;gap:6px;color:#ffe9b7;padding:0 14px;font:500 clamp(16px,2.1dvh,21px)/1.15 Rubik,Arial}
+#book #reel:before {content:"";width:11px;height:13px;background:currentColor;clip-path:polygon(0 0,100% 50%,0 100%)}
+#book.whole #reel {display:none}
+#book:not(.whole) #sheetLink {position:relative}
+#book:not(.whole) #sheetLink:before {content:"";position:absolute;left:0;height:20px;border-left:1px solid #ffedc855}
+@media (max-height:700px) {body[data-state=card] main footer {padding-bottom:max(10px,env(safe-area-inset-bottom))}}
+
+
+
+
+@media(orientation:landscape) and (max-height:520px) {
+ body[data-state=card] #keepsake {width:min(97%,390px);display:flex;padding:0 2px}
+ body[data-state=card] #keepsake button {font-size:13px;flex:auto;justify-content:center;white-space:nowrap;border:0;padding:0 3px}
+ body[data-state=card] #keepsake button:before,body[data-state=card] #keepsake button:after {display:none}
+}
+
 
 </style></head>
 <body data-state="room">
@@ -955,10 +981,10 @@ body[data-state=card] #save {position:static;margin:0;text-decoration:none}
     <i class="lamp"></i>
     <div id="slot"><i></i></div>
     <div id="screen">
-      <video playsinline preload="none" id="film" aria-label="Утренник Ozon"></video>
+      <video playsinline preload="none" id="film" aria-label="Корпоратив «Утренник»"></video>
       <section id="index" aria-label="Содержание кассеты" hidden>
         <header>VHS <span>SP</span></header>
-        <button id="recording" aria-label="Смотреть утренник Ozon"><span>Утренник Ozon</span><time>01:02</time></button>
+        <button id="recording" aria-label="Смотреть корпоратив «Утренник»"><span>Корпоратив «Утренник»</span><time>02:38</time></button>
         <button id="sasha" hidden>От Саши</button>
       </section>
       <div id="lyrics" aria-label="Титры"></div>
@@ -1000,9 +1026,10 @@ body[data-state=card] #save {position:static;margin:0;text-decoration:none}
     <div id="message" role="status"></div>
     <button id="action" hidden>Взять кассету</button>
     <div id="keepsake" hidden>
-      <button id="browse">Выбрать своё фото</button>
+      <button id="browse">Открытки</button>
       <a id="save" hidden download="Звёздочки этого года.jpg" href="assets/album-print.jpg?v=remote5">Сохранить альбом</a>
-      <button id="again">Повторить</button>
+      <button id="again">Корпоратив</button>
+      <button id="talk">Саша говорит</button>
     </div>
     <div id="controls" role="group" aria-label="Пульт телевизора Ozon" hidden>
       <div class="ir" aria-hidden="true"></div>
@@ -1295,8 +1322,11 @@ function navigate() {
   vhsSound('select')
   highlight(1-selected)
 }
-function showCard() {
-  if (state !== 'playing' || !video.ended) return
+function showCard(force=false) {
+  if (state !== 'playing' || (!force && !video.ended)) return
+  clearTimeout(limitTimer)
+  chapter=null
+  video.pause()
   resetSignal()
   vhsSound('stop')
   render('card')
@@ -1305,7 +1335,7 @@ function showCard() {
   pose(1)
   move(.765, reduced ? 1 : 560)
 }
-get('again').onclick = () => startFilm()
+
 get('up').onclick = get('down').onclick = navigate
 get('recording').onclick = startFilm
 get('sasha').onclick = () => startFilm(personalStart)
@@ -1315,44 +1345,44 @@ const lines = [
   {
     "text": "В лесу родился\nнаш Захар",
     "beats": [
-      4.6,
-      4.73,
-      5.64,
-      6.68,
-      7.18,
-      7.98
+      38.4333,
+      38.5633,
+      39.6133,
+      40.6533,
+      41.0833,
+      42.1533
     ]
   },
   {
     "text": "В лесу он\nжил и рос",
     "beats": [
-      8.37,
-      8.52,
-      9.72,
-      10.49,
-      10.99,
-      11.48,
-      12.05
+      42.4233,
+      42.5533,
+      43.5733,
+      44.2133,
+      44.7433,
+      45.2633,
+      45.8933
     ]
   },
   {
     "text": "На утренник он\nцелый воз",
     "beats": [
-      12.32,
-      12.83,
-      13.69,
-      14.18,
-      15.01,
-      15.74
+      46.2733,
+      46.6733,
+      47.8133,
+      48.2333,
+      49.0733,
+      49.7933
     ]
   },
   {
     "text": "Морковок нам\nпривёз",
     "beats": [
-      16.11,
-      17.14,
-      17.65,
-      19.04
+      50.0933,
+      51.2533,
+      51.6833,
+      52.8833
     ]
   }
 ]
@@ -1361,7 +1391,7 @@ let currentLine, captionTimer, words = []
 function drawLyrics() {
   clearTimeout(captionTimer)
   const time = video.currentTime
-  if (time < lines[0].beats[0] || time >= 19.125) {
+  if (time < lines[0].beats[0] || time >= 52.9583) {
     if (currentLine) { lyrics.replaceChildren(); currentLine = null; words = [] }
     if (time < lines[0].beats[0] && !video.paused && state === 'playing') {
       captionTimer = setTimeout(drawLyrics, Math.max(50, (lines[0].beats[0] - video.currentTime) * 1000 / video.playbackRate))
@@ -1727,6 +1757,8 @@ function release(event) {
 tape.onpointerup = tape.onlostpointercapture = tape.onpointercancel = release
 tape.onclick = event => { if (!event.detail) state === 'room' ? approach() : takeTape() }
 function returnToMenu(message = '') {
+  if(chapter && state==='playing' && !message)return showCard(true)
+  chapter=null;clearTimeout(limitTimer)
   cancelAnimationFrame(motion)
   slot.classList.remove('open')
   resetSignal()
@@ -1768,12 +1800,13 @@ function play() {
   })
 }
 
-function startFilm(at = 0) {
+function startFilm(at = 0,segment = null) {
+  chapter=segment;clearTimeout(limitTimer)
   if (state !== 'ready' && state !== 'card') return
   cancelAnimationFrame(motion)
   slot.classList.remove('open')
   resetSignal()
-  if (!video.hasAttribute('src')) video.src = './full.mp4?v=remote5'
+  if (!video.hasAttribute('src')) video.src = './full.mp4?v=hi8-30-subs'
   setDeckVolume(video, volume / 100)
   if (video.error) video.load()
   video.currentTime = typeof at === 'number' ? at : 0
@@ -1818,7 +1851,7 @@ video.onended = () => {
 }
 video.onclick = get('pause').onclick = () => {
   if (state === 'ready') return titles[selected].click()
-  if (state === 'card') return startFilm()
+  if (state === 'card') return playChapter('party')
   if (state !== 'playing') return
   clearTimeout(endTimer)
   vhsSound('key')
@@ -1828,7 +1861,7 @@ video.onclick = get('pause').onclick = () => {
 get('rewind').onclick = () => {
   clearTimeout(endTimer)
   vhsSound('wind')
-  video.currentTime = 0
+  video.currentTime = chapter ? chapter[0]/24 : 0
   displayMode('◀◀ REW',660)
   snow(430)
   if (video.paused) play()
@@ -1858,39 +1891,27 @@ render('room')
 measure()
 pose(0,shelfX,1,shelfY)
 
-// The studio title and ornaments only exist while the VCR is cued.
+// The studio title is a freeze frame, preloaded on the approach.
 let studioLoaded=false
 function loadStudio(){
   if(studioLoaded || personalStart)return
   studioLoaded=true
   menu.classList.add('studio')
   const cover=get('recording')
-  cover.insertAdjacentHTML('beforeend','<i class="orn"><b></b></i><i class="orn pink"><b></b></i><i class="orn gold"><b></b></i><i class="frost"></i><i class="glint"></i><i class="glint second"></i><strong class="start">▶ PLAY</strong>')
   const title=new Image()
   title.className='silver'
-  title.alt='Утренник Ozon'
+  title.alt='Корпоратив «Утренник»'
   title.onload=()=>{
     cover.querySelector('span').hidden=true
     cover.append(title)
   }
-  title.src='assets/studio.webp'
-  const frost=cover.querySelector('.frost')
-  for(let i=0;i<32;i++){
-    const dot=document.createElement('i')
-    dot.textContent=i%5?'•':'❄'
-    dot.style.left=(i*37%100)+'%'
-    dot.style.setProperty('--rest',(i*43%98)+'%')
-    dot.style.animationDuration=(4.5+i%6*.72)+'s'
-    dot.style.animationDelay=-(i*1.43)+'s'
-    dot.style.opacity=.4+i%4*.18
-    frost.append(dot)
-  }
+  title.src='assets/corporate.webp?v=clean30'
 }
 
 // Reframe the existing live dance, keeping the soundtrack and caption timing intact.
 function frameDance(){
   const t=video.currentTime
-  const shot=t<2.1?'right':t<4.04?'left':''
+  const shot=''
   if(video.dataset.shot!==shot) video.dataset.shot=shot
 }
 for(const event of ['timeupdate','seeking','seeked','playing','loadedmetadata'])video.addEventListener(event,frameDance)
@@ -1943,92 +1964,182 @@ function preparePhoto(i){
   fileCache.set(i,promise)
   return promise
 }
-let warm=false,coverFile
+// Album and replay are independent once the tape has been played.
+const again=get('again'),browse=get('browse')
+again.textContent='Корпоратив'
+browse.textContent='Открытки'
+save.hidden=true
+
+
+
+const downloadIcon='<svg viewBox="0 0 24 24" width="23" height="23" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>'
+const sheetLink=document.createElement('a')
+sheetLink.id='sheetLink'
+sheetLink.download=fileName(all)
+sheetLink.href=albumSrc
+sheetLink.innerHTML=downloadIcon+'Скачать альбом'
+const binding=book.querySelector('.binding')
+const signed=document.createElement('div')
+signed.className='signed'
+signed.setAttribute('aria-live','polite')
+const label=document.createElement('span')
+signed.append(label,take)
+big.append(signed)
+prints.before(big)
+binding.querySelector('.paperActions').append(sheetLink)
+binding.prepend(back)
+take.innerHTML=downloadIcon
+back.textContent='К фото'
+prints.setAttribute('aria-label','Фотографии с утренника')
+let warmed=false,coverFile,currentFile,lastIndex=0,swipe
 function warmBook(){
-  if(warm)return
-  warm=true
-  const thumbnails=new Image()
-  thumbnails.onload=()=>{for(const tile of prints.children)tile.textContent=''}
-  thumbnails.onerror=()=>prints.classList.add('noContactSheet')
-  thumbnails.src='assets/portraits.jpg'
-  if(offline||canSendJpeg)preparePhoto(all).then(item=>{
-    if(item){coverFile=item;save.href=item.url}
-  })
+ if(warmed)return
+ warmed=true
+ for(const [src,cls] of [['portraits.jpg','loaded'],['autographs.webp','ink'],['stars-line.webp','titled']]){
+  const img=new Image()
+  img.onload=()=>book.classList.add(cls)
+  img.src='assets/'+src
+ }
+ if(canSendJpeg||offline)preparePhoto(all).then(item=>{
+  if(item){coverFile=item;sheetLink.href=item.url}
+ })
 }
 for(const [i,name] of people.entries()){
-  const tile=document.createElement('button')
-  tile.textContent=name;tile.setAttribute('aria-label',name)
-  tile.style.setProperty('--x',(i%4)*100/3+'%')
-  tile.style.setProperty('--y',i<4?'0%':'100%')
-  tile.style.setProperty('--tilt',[-1.4,1,-1.1,1.3,1,-1.2,1.1,-.8][i]+'deg')
-  tile.onclick=()=>openBook(i)
-  prints.append(tile)
+ const tile=document.createElement('button')
+ tile.setAttribute('aria-label',name)
+ tile.innerHTML='<span>'+name+'</span>'
+ tile.style.setProperty('--x',(8+(i%4)*272)*100/832+'%')
+ tile.style.setProperty('--y',(8+(i<4?0:245))*100/298+'%')
+ tile.onclick=()=>openBook(i)
+ prints.append(tile)
 }
-const nativeHint=apple?'В меню выберите «Сохранить изображение»':'Выберите приложение для фотографий'
-const pressHint='Удерживайте снимок, чтобы сохранить его'
-let currentFile
-async function openBook(i=all,viewAlbum=false){
-  const stamp=++selection
-  chosen=i
-  const grid=i===all&&!viewAlbum
-  warmBook()
-  currentFile=null
-  portrait.removeAttribute('src')
-  portrait.classList.toggle('whole',i===all)
-  portrait.alt=i===all?'Звёздочки этого года':people[i]
-  get('bookTitle').textContent=grid||i===all?'Звёздочки этого года':people[i]
-  prints.hidden=!grid
-  big.hidden=back.hidden=grid
-  take.download=fileName(i)
-  take.removeAttribute('href')
-  take.hidden=false
-  take.textContent='Загружаю…'
-  hint.textContent=''
-  if(!book.open)book.showModal()
+function turnPage(dir){
+ if(chosen===all)return
+ openBook((chosen+people.length+dir)%people.length)
+}
+book.addEventListener('keydown',e=>{
+ if(e.key==='ArrowLeft'||e.key==='ArrowRight')turnPage(e.key==='ArrowLeft'?-1:1)
+})
+big.addEventListener('touchstart',e=>{swipe=e.touches.length===1?e.touches[0]:null},{passive:true})
+big.addEventListener('touchend',e=>{
+ if(!swipe)return
+ const dx=e.changedTouches[0].clientX-swipe.clientX
+ const dy=e.changedTouches[0].clientY-swipe.clientY
+ if(Math.abs(dx)>Math.max(42,1.7*Math.abs(dy)))turnPage(dx>0?-1:1)
+ swipe=null
+},{passive:true})
+function openBook(i=lastIndex){
+ const stamp=++selection
+ chosen=i
+ const whole=i===all
+ if(!whole)lastIndex=i
+ warmBook()
+ currentFile=whole?coverFile:null
+ book.classList.toggle('whole',whole)
+ portrait.classList.toggle('whole',whole)
+ portrait.alt=whole?'Звёздочки этого года':people[i]
+ label.textContent=portrait.alt
+ label.style.backgroundPosition='50% '+(100*i/7)+'%'
+ for(const [k,tile] of [...prints.children].entries())tile.setAttribute('aria-pressed',String(i===k))
+ back.hidden=!whole
+ prints.hidden=whole
+ big.hidden=false
+ take.download=fileName(i)
+ take.href=source(i)
+ take.title='Скачать фото — '+portrait.alt
+ take.setAttribute('aria-label',take.title)
+ const press=apple&&(!canSendJpeg||failedShare)
+ take.hidden=whole
+ sheetLink.hidden=whole&&press
+ hint.textContent=whole&&press?'Удерживайте снимок, чтобы сохранить его':''
+ if(!book.open){
+  book.showModal()
   book.scrollTop=0
-  if(!grid)back.focus({preventScroll:true})
-  else get('closeBook').focus({preventScroll:true})
-  const item=await preparePhoto(i)
-  if(stamp!==selection || !book.open)return
-  currentFile=item
-  const url=item?.url||source(i)
-  if(!grid)portrait.src=url
-  take.href=url
-  const share=item && canSend(item.file)
-  take.textContent=i===all?'Сохранить весь альбом':'Сохранить фото'
-  if(mobile && !share){
-    take.hidden=!grid
-    if(grid)take.textContent='Открыть весь альбом'
-    else hint.textContent=pressHint
-  }else if(share)hint.textContent=nativeHint
-  if(!item&&!grid)hint.textContent='Если снимок не открылся, выберите его ещё раз'
+  get('closeBook').focus({preventScroll:true})
+ }
+ if(whole)back.focus({preventScroll:true})
+ const t=prints.children[lastIndex]
+ big.style.setProperty('--x',t.style.getPropertyValue('--x'))
+ big.style.setProperty('--y',t.style.getPropertyValue('--y'))
+ portrait.removeAttribute('src')
+ if(!offline&&!canSendJpeg)portrait.src=source(i)
+ else preparePhoto(i).then(item=>{
+   if(stamp!==selection||!book.open)return
+   currentFile=item
+   portrait.src=take.href=item?.url||source(i)
+ })
 }
 function sendPhoto(event,i,item){
-  if(!mobile)return
+ const fallback=apple&&(failedShare||!canSendJpeg)
+ if(fallback){
   event.preventDefault()
-  const fallback=()=>openBook(i,i===all)
-  if(!item||!canSend(item.file))return fallback()
-  try{
-    navigator.share({files:[item.file]}).catch(e=>{
-      if(e.name==='AbortError')return
-      failedShare=true
-      fallback()
-    })
-  }catch{failedShare=true;fallback()}
+  if(i===all)openBook(all)
+  else hint.textContent='Удерживайте снимок, чтобы сохранить его'
+  return
+ }
+ if(!offline&&(!canSendJpeg||failedShare))return
+ if(item&&(!canSendJpeg||failedShare))return
+ event.preventDefault()
+ const stamp=selection
+ function deliver(ready){
+  if(stamp!==selection||!book.open)return
+  hint.textContent=''
+  if(!ready){hint.textContent='Фото пока недоступно. Попробуйте ещё раз';return}
+  if(canSend(ready.file)){
+   const retry=err=>{
+    if(err.name==='AbortError'||stamp!==selection||!book.open)return
+    if(err.name!=='NotAllowedError')failedShare=true
+    if(apple&&failedShare){openBook(i);hint.textContent='Удерживайте снимок, чтобы сохранить его'}
+    else hint.textContent='Нажмите на стрелку ещё раз'
+   }
+   try{navigator.share({files:[ready.file]}).catch(retry)}catch(e){retry(e)}
+  }else{
+   const link=document.createElement('a')
+   link.href=ready.url;link.download=fileName(i);link.click()
+  }
+ }
+ if(item)return deliver(item)
+ hint.textContent='Загружаю…'
+ preparePhoto(i).then(deliver)
 }
-get('browse').onclick=()=>openBook()
+browse.onclick=()=>openBook()
 get('closeBook').onclick=()=>book.close()
 book.addEventListener('close',()=>{selection++;portrait.removeAttribute('src')})
-book.addEventListener('cancel',e=>{if(prints.hidden){e.preventDefault();openBook()}})
+book.addEventListener('cancel',e=>{if(chosen===all){e.preventDefault();openBook()}})
 back.onclick=()=>openBook()
-take.onclick=e=>{
-  if(!take.hasAttribute('href'))return e.preventDefault()
-  sendPhoto(e,chosen,currentFile)
+take.onclick=e=>sendPhoto(e,chosen,currentFile)
+sheetLink.onclick=e=>sendPhoto(e,all,coverFile)
+// All chapter points are on the same 24fps master. The first play stays continuous.
+let chapter=null, limitTimer=0
+const chapters={
+ party:[0,1789],
+ prints:[1789,2246],
+ message:[2246,3736]
 }
-save.onclick=e=>{
-  if(mobile && !coverFile && canSendJpeg){e.preventDefault();openBook(all,true);return}
-  sendPhoto(e,all,coverFile)
+function armLimit(){
+ clearTimeout(limitTimer)
+ if(!chapter||state!=='playing'||video.paused||video.seeking)return
+ const ms=(chapter[1]/24-video.currentTime)*1000/video.playbackRate
+ if(ms<=29){showCard(true);return}
+ limitTimer=setTimeout(armLimit,Math.min(800,Math.max(8,ms-26)))
 }
+for(const type of ['playing','timeupdate','seeked','ratechange'])video.addEventListener(type,armLimit)
+video.addEventListener('pause',()=>clearTimeout(limitTimer))
+function playChapter(key){
+ if(book.open)book.close()
+ if(state==='room'){loadStudio();render('ready')}
+ if(state!=='card'&&state!=='ready')return
+ startFilm(chapters[key][0]/24,chapters[key])
+}
+again.onclick=()=>playChapter('party')
+get('talk').onclick=()=>playChapter('message')
+const reel=document.createElement('button')
+reel.id='reel'
+reel.textContent='На ТВ'
+reel.setAttribute('aria-label','Смотреть открытки на телевизоре')
+reel.onclick=()=>playChapter('prints')
+sheetLink.before(reel)
+
 
 
 </script></body></html>
