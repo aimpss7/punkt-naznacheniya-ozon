@@ -5,6 +5,31 @@ const shadow = tape.querySelector('.tape-shadow')
 const slot = get('slot')
 const crt = get('screen')
 const video = get('film')
+const lightTape='./tape-mobile.mp4'
+const masterTape='./full.mp4?v=hi8-30-subs'
+const connection=navigator.connection
+const lightPlayer=/(?:^#|&)tgWebAppVersion=/.test(location.hash) ||
+  matchMedia('(pointer:coarse), (max-width:760px)').matches ||
+  connection?.saveData || (connection?.downlink>0 && connection.downlink<2.5)
+document.documentElement.classList.toggle('light-player',!!lightPlayer)
+function prepareTape(){
+  if(video.hasAttribute('src'))return
+  // Use the same media element throughout. The VCR animation doubles as buffer time.
+  video.preload='auto'
+  video.src=lightPlayer ? lightTape : masterTape
+}
+function recoverTape(){
+  if(video.getAttribute('src')!==lightTape)return false
+  const resumeAt=video.currentTime || (chapter ? chapter[0]/24 : 0)
+  const resume=state==='playing' && !document.hidden && !document.body.hasAttribute('data-paused')
+  video.src=masterTape
+  if(state==='playing'){
+    video.currentTime=resumeAt
+    if(resume)play()
+  }
+  return true
+}
+
 const level = get('level')
 let volume = 70, lastAudible = 70
 let levelTimer
@@ -172,7 +197,7 @@ document.addEventListener('visibilitychange',() => {
 
 function updateCounter() {
   const seconds = Math.floor(video.currentTime || 0)
-  if(state==='playing' && video.duration-seconds<4) warmBook()
+  if(state==='playing' && video.duration-seconds<4 && video.buffered.length && video.buffered.end(video.buffered.length-1)>=video.duration-.1) warmBook()
   get('counter').textContent = '0:' + String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0')
 }
 video.ontimeupdate = updateCounter
@@ -355,6 +380,7 @@ function snow(duration) {
 
 function approach() {
   if (state !== 'room' || drag) return
+  prepareTape()
   if(!personalStart)loadStudio()
   sharpen(tape.querySelector('img'))
   sharpenSurface('label')
@@ -549,7 +575,7 @@ function startFilm(at = 0,segment = null) {
   cancelAnimationFrame(motion)
   slot.classList.remove('open')
   resetSignal()
-  if (!video.hasAttribute('src')) video.src = './full.mp4?v=hi8-30-subs'
+  prepareTape()
   setDeckVolume(video, volume / 100)
   if (video.error) video.load()
   video.currentTime = typeof at === 'number' ? at : 0
@@ -562,6 +588,7 @@ function startFilm(at = 0,segment = null) {
   play()
 }
 video.onerror = () => {
+  if(recoverTape())return
   if (state === 'playing') returnToMenu('Запись пока недоступна')
 }
 video.onplaying = () => {

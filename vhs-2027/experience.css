@@ -463,3 +463,14 @@ html.in-tg #book:not(.whole) .binding {gap:min(2.4dvh,18px) 0}
 @media (orientation:portrait) and (max-height:650px) {
   html.in-tg #book:not(.whole) .binding {row-gap:8px}
 }
+
+/* Keep the static glass, phosphor lines and the tape's original tracking.
+   Avoid blending a filtered reflection and dozens of animated bulbs per frame. */
+.light-player body[data-state=playing] .lights i::after {animation:none;opacity:.38}
+.light-player body[data-state=playing] #screen.on::before {
+  filter:none;mix-blend-mode:normal;opacity:.08;animation:none;
+}
+.light-player #screen.running:not(.locking) video,
+.light-player #screen.running #lyrics,
+.light-player #screen.running .tracking:before {animation:none}
+.light-player #screen #lyrics,.light-player #screen #osd {filter:none}
