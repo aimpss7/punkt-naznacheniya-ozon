@@ -6,7 +6,7 @@
 .case{left:29%;width:44%;height:55.5%;top:4.7%;filter:drop-shadow(.4cqw 1cqw 1.25cqw #220f1960)}
 .case:before{content:"";position:absolute;inset:95% -9% -3%;background:radial-gradient(ellipse,#0e060cec 25%,#17081190 50%,transparent 71%)}
 .tv,.tv:after{position:absolute;inset:0}
-.tv{border-radius:8% 8% 6% 6%;background:url(assets/modern-tv-face.webp) center/100% 100% no-repeat;clip-path:polygon(0 6%,2% 2%,15% .5%,36% 0,68% 0,88% .5%,97% 2%,99% 4%,100% 10%,100% 87%,99% 91%,97% 92%,96% 96%,90% 97%,89% 100%,11% 100%,10% 97%,4% 96%,3% 92%,.5% 90%);transform:scaleX(-1)}
+.tv{background:url(assets/modern-tv-face.webp) center/100% 100% no-repeat;clip-path:url(#cabinet-outline);transform:scaleX(-1)}
 .tv:after{content:'';border-radius:inherit;background:radial-gradient(ellipse 32% 14% at 92% 3%,#5098ff60,transparent),radial-gradient(ellipse 27% 9% at 7% 3%,#ed49a84d,transparent),linear-gradient(180deg,#8eabef1a,transparent 11%,transparent 85%,#210c1026);box-shadow:inset -.35cqw .38cqw .5cqw #afcffb46,inset .32cqw .32cqw .5cqw #ffa3d81c}
 .shelf-toy{left:33.9%;top:-15.95%;width:13%;pointer-events:none}
 .shelf-toy:before{content:'';position:absolute;inset:83% 19% 8%;background:radial-gradient(ellipse,#09070a 5%,transparent 67%)}
@@ -18,29 +18,63 @@
 .tape{left:51%;top:88.5%}
 #approach{left:28%;top:2%;width:46%;height:73%}
 .brand{left:48.6%;width:4.8%;top:52.55%;height:1.55%}
-#screen{left:32.7%;top:9.55%;width:36.55%;height:39.9%}
+#screen{left:33.055%;top:9.402%;width:36.1945%;height:39.7903%}
 #screen.on:before{transform:scaleX(-1);animation:none}
-@media (orientation:portrait){.world{transform:translate(-51%,-50%);top:max(51%,var(--floor-limit))}}
-@media (orientation:landscape){[data-state=room] .world{transform:translate(-50%,-50%) scale(var(--far)) translate(-1%,14%)}}
-@media (orientation:portrait) and (max-height:660px){[data-state=near] footer{padding-bottom:max(2.4dvh,env(safe-area-inset-bottom))}[data-state=near] #action{font-size:16px}.tape{top:87.45%}}
+@container stage (orientation:portrait){.world{transform:translate(-51%,-50%);top:max(51%,var(--floor-limit))}}
+@container stage (orientation:landscape){[data-state=room] .world{transform:translate(-50%,-50%) scale(var(--far)) translate(-1%,14%)}}
+@container stage (orientation:portrait) and (max-height:660px){[data-state=near] footer{padding-bottom:max(2.4dvh,env(safe-area-inset-bottom))}[data-state=near] #action{font-size:16px}.tape{top:87.45%}}
 /* The same tape starts on the cabinet, then moves into the viewer's hands. */
 #tape {animation:none;cursor:grab;-webkit-touch-callout:none}
+[data-state=room] #tape {cursor:pointer}
 #tape.held{cursor:grabbing}
 [data-state=room]:has(#tape.held) .camera{animation-play-state:paused}
 #slot.open{box-shadow:inset 0 2px 3px #000}
 #slot i{transition-duration:.12s}
-#tape .tape-front{background:#0d39a2}
+#tape .tape-front{background:#101113}
 #approach {cursor:zoom-in;top:3%;height:72%}
 [data-state=room] #tape .tape-shadow{inset:47% -5% 13%;filter:blur(3px);transform:rotate(-3deg)}
-#tape .tape-end,#tape .tape-edge{background:linear-gradient(#1b5bde,#0c2885 25%,#071540 44%,#183cbc 54%,#0b2776);filter:none}
-#tape .tape-bottom:after{background:linear-gradient(#15277e,#103bba);border-color:#081452}
-#controls.single{grid-template-columns:1fr 1.15fr;width:min(224px,84vw)}
+#tape .tape-end,#tape .tape-edge{background:linear-gradient(#525458,#202125 14%,#101114 43%,#060709 47%,#353639 56%,#131416 92%,#090a0b);filter:none}
+#tape .tape-bottom:after{background:linear-gradient(#08090b,#202123 84%,#19191a);border-color:#08080a;box-shadow:0 1px #ffffff18}
+#controls.single{grid-template-columns:1fr 1.15fr;width:min(224px,84cqw)}
 #index:has(#sasha[hidden]) {inset:24% 8%;grid-template-rows:1fr 1fr}
 #card{position:absolute;inset:0;display:grid;place-items:center;background:#111426;color:#fff4d5}
 #card img{width:100%;height:100%;position:absolute;object-fit:cover}
 #save{display:inline-block;color:white;font:500 17px Rubik,Arial,sans-serif;pointer-events:auto;padding:12px 16px;text-shadow:0 2px 6px black;text-underline-offset:4px;margin-bottom:8px}
 @media (prefers-reduced-motion:no-preference){#card{animation:appear .72s ease-out both} @keyframes appear{from{opacity:0}to{opacity:1}}}
-@media (orientation:landscape){#controls.single{grid-template-columns:1fr;width:105px}#save{position:absolute;left:1vw;bottom:15px;font-size:15px}}
-@media (max-width:370px) and (orientation:portrait){#save{margin-bottom:0;font-size:15px}}
+@container stage (orientation:landscape){#controls.single{grid-template-columns:1fr;width:105px}#save{position:absolute;left:1vw;bottom:15px;font-size:15px}}
+@container stage (max-width:370px) and (orientation:portrait){#save{margin-bottom:0;font-size:15px}}
 
 
+
+.shelf-toy{
+  left:35.4%;top:-13.65%;width:16%;pointer-events:none;
+  mask-image:radial-gradient(ellipse 29% 42% at 50% 51%,black 79%,transparent 100%);
+  -webkit-mask-image:radial-gradient(ellipse 29% 42% at 50% 51%,black 79%,transparent 100%);
+}
+.shelf-toy::before,.shelf-toy::after{display:none}
+.shelf-toy .figure{position:relative;display:block;width:100%;height:auto;aspect-ratio:1;filter:none}
+
+[data-state=room] #tape:not(.held) .tape-shadow{inset:53% 0 16%;filter:blur(.83cqw);transform:rotate(-1deg)}
+[data-state=room] #tape:not(.held)::before{inset:-36% -9%}
+@container stage (orientation:landscape) {
+ .world #tape {top:85%}
+ body:is([data-state=near],[data-state=loading],[data-state=ready]) .world {top:40.3%}
+ [data-state=near] #action:after{display:none}
+ body:is([data-state=near],[data-state=room]) main footer {left:0;right:0;bottom:0;padding:16px 0 max(2.3dvh,env(safe-area-inset-bottom));background:linear-gradient(transparent,#0b060453)}
+ [data-state=near] #action {font-size:clamp(15px,2.1dvh,20px);min-height:36px}
+}
+@container stage (orientation:landscape) and (max-height:520px){
+ [data-state=near] #action:after,[data-state=room] #action:after{display:none}
+ body:is([data-state=near],[data-state=room]) main footer {padding:0 0 max(1dvh,env(safe-area-inset-bottom))}
+ #action {min-height:36px}
+}
+[data-state=card] #save,[data-state=card] #again {pointer-events:auto;font:500 clamp(14px,4vw,16px)/1.2 Rubik,sans-serif}
+[data-state=card] #save {text-decoration:underline;text-underline-offset:5px;text-decoration-color:#cdb590a1}
+[data-state=card] #keepsake{gap:4vw}
+[data-state=card] main footer {left:0;right:0;padding:0 0 max(1.7dvh,env(safe-area-inset-bottom));background:none}
+@container stage (orientation:landscape) and (max-height:520px){
+ [data-state=card] #album{padding:1dvh 0 52px}
+}
+@media(prefers-reduced-motion:no-preference){
+ [data-state=card] #keepsake{animation:settle .55s 3.2s both}
+}

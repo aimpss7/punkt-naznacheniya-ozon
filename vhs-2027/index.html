@@ -4,38 +4,53 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#170e09">
-<title>Утренник · Домашняя видеотека</title>
+<title>Утренник</title>
+<link rel="preload" href="pen.webp" as="image" fetchpriority="high">
 <link rel="stylesheet" href="tape.css">
-<link rel="stylesheet" href="room.css?v=18">
-<script defer src="vhs-sound.js?v=15"></script>
-<script defer src="player.js?v=19"></script>
-<link rel="stylesheet" href="glass.css?v=4"></head>
+<link rel="stylesheet" href="room.css?v=remote5">
+<script defer src="vhs-sound.js?v=remote5"></script>
+<script defer src="player.js?v=remote5"></script>
+<link rel="stylesheet" href="glass.css?v=remote5">
+<link rel="stylesheet" href="assets/remote.css?v=remote5">
+<link rel="stylesheet" href="experience.css?v=remote5"></head>
 <body data-state="room">
+<svg xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute">
+  <defs>
+    <clipPath id="cabinet-outline" clipPathUnits="objectBoundingBox">
+      <path transform="scale(.001703578 .002066116)" d="M25 11 Q290 -3 557 10 Q574 10 576 26 C581 120 581 334 577 424 Q576 437 567 439 L565 457 Q564 463 557 463 L544 463 L542 474 Q541 479 536 479 L474 479 Q470 479 470 475 L468 467 L117 467 L115 475 Q114 479 109 479 L49 479 Q44 479 43 475 L41 463 L27 463 Q23 463 22 458 L20 440 Q9 438 8 425 C4 336 4 120 10 29 Q11 13 25 11Z"/>
+    </clipPath>
+    <clipPath id="glass-outline" clipPathUnits="objectBoundingBox">
+      <path transform="scale(.002074689 .002881844)" d="M25 14 Q241 -12 457 14 Q472 16 474 31 C482 110 482 253 474 319 Q472 334 459 335 Q241 355 23 335 Q10 334 8 319 C0 253 0 110 8 31 Q10 16 25 14Z"/>
+    </clipPath>
+  </defs>
+</svg>
 <main>
   <div class="camera"><div class="world">
     <picture class="room"><img src="winter-oak.webp" width="1024" height="1536" fetchpriority="high" alt="Ёлка, гирлянда и телевизор с мягким Захаром"></picture>
+    <div class="lights" aria-hidden="true"></div>
     <div class="case" aria-hidden="true"><div class="tv"></div></div>
     <div class="deck" aria-hidden="true"></div>
-    <div class="shelf-toy" aria-hidden="true"><img src="shelf.webp" class="figure" alt=""></div>
+    <div class="shelf-toy" aria-hidden="true"><img src="velour.webp" class="figure" alt=""></div>
     <div class="brand" role="img" aria-label="OZON"></div>
     <i class="lamp"></i>
     <div id="slot"><i></i></div>
     <div id="screen">
-      <video playsinline preload="none" id="film"></video>
+      <video playsinline preload="none" id="film" aria-label="Утренник Ozon"></video>
       <section id="index" aria-label="Содержание кассеты" hidden>
         <header>VHS <span>SP</span></header>
-        <button id="recording">Утренник<time>00:55</time></button>
+        <button id="recording"><span>Утренник Ozon</span><time>01:02</time></button>
         <button id="sasha" hidden>От Саши</button>
       </section>
-      <div id="card" hidden><span>С Новым годом!</span><img id="photo" hidden alt="Общий снимок с утренника в офисе Ozon"></div>
       <div id="lyrics" aria-label="Титры"></div>
       <output id="level" hidden><span>VOL</span><i></i><b></b></output>
       <div id="osd" hidden><span id="mode"></span><span id="counter"></span></div>
       <div class="tracking"></div>
       <canvas width="170" height="105" id="snow"></canvas>
     </div>
-    <button id="approach" aria-label="Подойти к телевизору"></button>
+    <button id="walk" aria-label="Подойти к телевизору"><span>Подойти</span></button>
+    <button id="approach" aria-label="Подойти к телевизору" tabindex="-1" aria-hidden="true"></button>
     <button class="tape" id="tape" aria-label="Взять кассету">
+      <span class="tape-target" aria-hidden="true"></span>
       <span class="tape-shadow"></span>
       <span class="tape-solid">
         <span class="tape-face tape-back"></span>
@@ -43,17 +58,25 @@
         <span class="tape-face tape-edge tape-bottom"></span>
         <span class="tape-face tape-end tape-left"></span>
         <span class="tape-face tape-end tape-right"></span>
-        <span class="tape-face tape-front"><img decoding="async" src="pen.webp" alt="Утренник Ozon"></span>
+        <span class="tape-face tape-front"><img decoding="sync" fetchpriority="high" src="pen.webp" alt="Утренник"></span>
       </span>
     </button>
   </div>
   </div>
   <footer>
     <div id="message" role="status"></div>
-    <button id="action">Подойти к телевизору</button>
-    <a id="save" hidden download="Ozon-2027.jpg">Сохранить открытку</a>
-    <div id="controls" role="group" aria-label="Пульт видеомагнитофона" hidden>
-      <div class="panel"><i></i><b>VHS</b></div>
+    <button id="action" hidden>Взять кассету</button>
+    <div id="keepsake" hidden>
+      <a id="save" hidden download="Звёздочки этого года.jpg" href="assets/album-print.jpg?v=remote5">Сохранить альбом</a>
+      <button id="again">Повторить</button>
+    </div>
+    <div id="controls" role="group" aria-label="Пульт телевизора Ozon" hidden>
+      <div class="ir" aria-hidden="true"></div>
+      <div class="switches">
+        <button id="power" aria-label="Выключить телевизор" aria-pressed="true"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v10M6.6 5.2a9 9 0 1 0 10.8 0"/></svg></button>
+        <i aria-hidden="true"></i>
+        <button id="mute" aria-label="Выключить звук" aria-pressed="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M2 9h4l6-5v16l-6-5H2Z" fill="currentColor" stroke="none"/><path d="m16 9 6 6m-6 0 6-6"/></svg></button>
+      </div>
       <button id="up">Вверх</button>
       <button id="rewind">Сначала</button>
       <button id="pause">Выбрать</button>
@@ -63,25 +86,8 @@
       </div>
       <button id="down">Вниз</button>
       <button id="stop">Меню</button>
+      <div class="remote-mark" aria-hidden="true">OZON</div>
     </div>
   </footer>
 </main>
 </body></html>
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-

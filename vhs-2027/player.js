@@ -6,10 +6,13 @@ const slot = get('slot')
 const crt = get('screen')
 const video = get('film')
 const level = get('level')
-let volume = 70
+let volume = 70, lastAudible = 70
 let levelTimer
 function changeVolume(step) {
   volume = Math.min(100, Math.max(0, volume + step))
+  if(volume)lastAudible=volume
+  get('mute').setAttribute('aria-pressed',String(!volume))
+  get('mute').setAttribute('aria-label',volume?'Выключить звук':'Включить звук')
   setDeckVolume(video, volume / 100)
   level.querySelector('b').textContent = volume
   level.style.setProperty('--volume',volume + '%')
@@ -20,7 +23,27 @@ function changeVolume(step) {
 }
 get('quieter').onclick = () => changeVolume(-10)
 get('louder').onclick = () => changeVolume(10)
+get('mute').onclick = () => changeVolume(volume ? -volume : lastAudible)
 const world = document.querySelector('.world')
+const stage = document.querySelector('main')
+// The light sockets are measured in the room photograph's 1024 × 1536 frame.
+const bulbs = [
+  [240,260,'green'],[348,290],[420,292,'blue'],[414,359],[502,333],
+  [560,393,'blue'],[581,302],[613,332],[656,373],[682,285,'blue'],[814,338,'white'],
+  [841,396],[844,487],[829,595],[1014,406,'blue'],
+  [104,404],[38,523],[46,574],[80,624],[175,608],[178,721,'blue'],
+  [153,742,'blue'],[210,734],[132,763,'white'],[245,789],[216,841],
+  [173,872,'green'],[69,861],[174,928],[137,956,'blue'],[121,967,'blue'],[48,1012],[160,1079,'blue']
+]
+const lights=document.querySelector('.lights')
+for(const [i,[x,y,color='pink']] of bulbs.entries()){
+  const lamp=document.createElement('i')
+  lamp.className=color
+  lamp.style.left=x/1024*100+'%'
+  lamp.style.top=y/1536*100+'%'
+  lamp.style.setProperty('--delay',-(i%4)*.84+'s')
+  lights.append(lamp)
+}
 const reduced = matchMedia('(prefers-reduced-motion: reduce)').matches
 let state, drag, motion, progress = 0, offset = 0
 const menu = get('index')
@@ -28,18 +51,8 @@ let noiseFrame, osdTimer, lockTimer, endTimer
 let selected = 0
 const titles = [get('recording'),get('sasha')]
 const personalStart = Number(video.dataset.personal || 0)
-const photo = get('photo'), save = get('save')
+const save = get('save')
 titles[1].hidden = !personalStart
-function preloadPostcard(){
-  if (!photo.dataset.preview || photo.hasAttribute('src')) return
-  photo.onload = () => {
-    photo.hidden = false
-    photo.previousElementSibling.hidden = true
-    save.href = photo.dataset.original
-    save.hidden = state !== 'card'
-  }
-  photo.src = photo.dataset.preview
-}
 function highlight(index) {
   selected = index
   titles.forEach((item,i) => item.setAttribute('aria-pressed',String(i === index)))
@@ -50,30 +63,75 @@ function navigate() {
   highlight(1-selected)
 }
 function showCard() {
+  if (state !== 'playing' || !video.ended) return
   resetSignal()
+  vhsSound('stop')
   render('card')
-  preloadPostcard()
+  prepareOfflineCopy()
+  measure()
+  pose(1)
+  move(.765, reduced ? 1 : 560)
 }
+get('again').onclick = () => startFilm()
 get('up').onclick = get('down').onclick = navigate
 get('recording').onclick = startFilm
 get('sasha').onclick = () => startFilm(personalStart)
 
 // Word boundaries follow the vocal track in full.mp4.
 const lines = [
-  {text:'В лесу родился\nнаш Захар,', beats:[0,.13,1.05,2.1,2.66,3.84]},
-  {text:'В лесу он\nжил и рос.', beats:[4.06,4.2,5.14,5.78,6.43,6.91,7.88]},
-  {text:'На утренник он\nцелый воз', beats:[8.2,8.68,9.78,10.15,11.07,11.93]},
-  {text:'Морковок нам\nпривёз!', beats:[12.18,13.21,13.77,14.88]}
+  {
+    "text": "В лесу родился\nнаш Захар",
+    "beats": [
+      4.6,
+      4.73,
+      5.64,
+      6.68,
+      7.18,
+      7.98
+    ]
+  },
+  {
+    "text": "В лесу он\nжил и рос",
+    "beats": [
+      8.37,
+      8.52,
+      9.72,
+      10.49,
+      10.99,
+      11.48,
+      12.05
+    ]
+  },
+  {
+    "text": "На утренник он\nцелый воз",
+    "beats": [
+      12.32,
+      12.83,
+      13.69,
+      14.18,
+      15.01,
+      15.74
+    ]
+  },
+  {
+    "text": "Морковок нам\nпривёз",
+    "beats": [
+      16.11,
+      17.14,
+      17.65,
+      19.04
+    ]
+  }
 ]
 const lyrics = get('lyrics')
 let currentLine, captionTimer, words = []
 function drawLyrics() {
   clearTimeout(captionTimer)
-  const time = (video.currentTime - 6.21) * 1.095
-  if (time < 0 || time >= 14.9) {
+  const time = video.currentTime
+  if (time < lines[0].beats[0] || time >= 19.125) {
     if (currentLine) { lyrics.replaceChildren(); currentLine = null; words = [] }
-    if (time < 0 && !video.paused && state === 'playing') {
-      captionTimer = setTimeout(drawLyrics, Math.max(50, (6.21 - video.currentTime) * 1000 / video.playbackRate))
+    if (time < lines[0].beats[0] && !video.paused && state === 'playing') {
+      captionTimer = setTimeout(drawLyrics, Math.max(50, (lines[0].beats[0] - video.currentTime) * 1000 / video.playbackRate))
     }
     return
   }
@@ -111,7 +169,7 @@ document.addEventListener('visibilitychange',() => {
 
 function updateCounter() {
   const seconds = Math.floor(video.currentTime || 0)
-  if(state==='playing' && video.duration-seconds<12) preloadPostcard()
+  if(state==='playing' && video.duration-seconds<4) prepareOfflineCopy()
   get('counter').textContent = '0:' + String(Math.floor(seconds / 60)).padStart(2,'0') + ':' + String(seconds%60).padStart(2,'0')
 }
 video.ontimeupdate = updateCounter
@@ -136,42 +194,51 @@ function resetSignal() {
 
 function render(next, message = '') {
   state = document.body.dataset.state = next
+  window.setRoomMusic?.(state)
   const loaded = ['ready','playing','card'].includes(state)
   get('message').textContent = message
-  get('approach').hidden = state !== 'room'
-  get('action').hidden = !['room','near'].includes(state)
-  get('action').textContent = state === 'room' ? 'Подойти к телевизору' : 'Потяните кассету вверх'
-  tape.hidden = loaded
-  tape.disabled = state === 'loading'
-  tape.setAttribute('aria-label',state === 'room' ? 'Взять кассету' : 'Вставить кассету')
-  save.hidden = state !== 'card' || photo.hidden
-  get('controls').hidden = !loaded
+  get('walk').hidden = get('approach').hidden = state !== 'room'
+  get('action').hidden = state !== 'near'
+  get('action').textContent = 'Взять кассету'
+  tape.hidden = loaded && state !== 'card'
+  tape.disabled = state === 'loading' || state === 'card'
+  tape.setAttribute('aria-label',state === 'room' ? 'Подойти к кассете' : 'Взять кассету')
+  document.body.toggleAttribute('data-shelf',state==='room'||state==='near')
+  get('keepsake').hidden = state !== 'card'
+  save.hidden = state !== 'card'
+  get('controls').hidden = !loaded || state === 'card'
   menu.hidden = state !== 'ready'
-  get('card').hidden = state !== 'card'
   get('up').hidden = get('down').hidden = menu.hidden || !personalStart
-  get('controls').classList.toggle('single',!personalStart && !menu.hidden)
-  get('rewind').hidden = state === 'ready'
-  get('rewind').disabled = state === 'card'
-  get('stop').hidden = state === 'ready'
+  get('controls').classList.toggle('choices',personalStart>0 && !menu.hidden)
+  get('rewind').disabled = get('stop').disabled = state!=='playing'
   get('pause').classList.remove('active')
-  get('pause').textContent = state === 'ready' ? 'Выбрать' : 'Повторить'
+  get('pause').textContent = state === 'ready' ? (personalStart ? 'Выбрать' : 'Смотреть') : 'Повторить'
   if (state === 'ready') highlight(0)
-  crt.classList.toggle('on', loaded)
+  crt.classList.toggle('on', loaded && state !== 'card')
 }
 
 function frameRoom() {
-  const width = document.documentElement.clientWidth
-  const height = document.querySelector('main').clientHeight
-  const distant = Math.min(height * 1.34, Math.max(width * 1.06, height * .706))
-  const close = Math.max(distant, Math.min(width * 2.05, height * (width > height ? 1.53 : 1.12)))
+  const width = stage.clientWidth
+  const height = stage.clientHeight
+  const wide = width > height
+  const distant = Math.min(height * (wide ? 1.015 : .905), Math.max(width * 1.04, height * .679))
+  const close = Math.max(distant, Math.min(width * 2.08, height * (wide ? 1.405 : 1.12)))
+  const viewing = Math.max(close, Math.min(width * (wide ? 1.76 : 2.32), height * (wide ? 2.20 : 1.22)))
+  world.style.setProperty('--view',viewing/close)
+  world.style.setProperty('--view-height', (wide ? height * .336 + viewing * .137 : height * .40 + viewing * .136)+'px')
   // Keep the bottom of the photograph below the viewport during the camera sway.
   world.style.setProperty('--floor-limit', (height * 1.01 - close * .69) + 'px')
   world.style.width = close + 'px'
   world.style.setProperty('--far', distant / close)
+  // Keep the spot on the parquet, including when a short viewport crops the rug.
+  world.style.setProperty('--room-top', Math.min(height*.5,height*.89-distant*.498)+'px')
 }
 new ResizeObserver(frameRoom).observe(document.querySelector('main'))
 frameRoom()
-requestAnimationFrame(() => requestAnimationFrame(() => world.classList.add('framed')))
+const paper=tape.querySelector('img')
+Promise.race([paper.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1300))]).then(()=>{
+  requestAnimationFrame(()=>requestAnimationFrame(()=>world.classList.add('framed')))
+})
 
 // The button's layout box stays in the hand position. Shelf, hand and
 // loading poses only transform it. Camera zoom affects all three equally.
@@ -180,17 +247,17 @@ let pickup = 0, handoff = 0
 function measure() {
   const centre = slot.offsetTop + slot.offsetHeight / 2
   distance = centre - tape.offsetTop
-  shelfX = -.17 * world.clientWidth
-  shelfY = .576 * world.clientHeight - tape.offsetTop
+  shelfX = Math.max(-.168 * world.clientWidth, .092 * world.clientWidth - stage.clientWidth / 2)
+  shelfY = .574 * world.clientHeight - tape.offsetTop
   cassetteWidth = tape.offsetWidth
   tapeHeight = tape.offsetHeight
   slotHalf = slot.offsetHeight / 2
-  depth = cassetteWidth * .046
+  depth = cassetteWidth * .018
 }
 new ResizeObserver(() => {
   if (tape.hidden) return
   measure()
-  if(state === 'room' && !drag) pose(0,shelfX,1,shelfY)
+  if(document.body.hasAttribute('data-shelf') && !drag) pose(0,shelfX,1,shelfY)
   else pose(progress, offset, pickup, handoff)
 }).observe(world)
 
@@ -201,17 +268,17 @@ function pose(value, side = 0, shelf = 0, extraY = 0) {
   handoff = extraY
   const lift = Math.min(1, value / .72)
   const feed = Math.max(0, (value - .72) / .28)
-  const scale = 1 - .5 * lift - .015 * feed - .37 * shelf
-  // At the lip the leading edge meets the top of the aperture. The deck
-  // then draws the rear edge through that same fixed line.
-  const y = distance * lift + depth * lift * (1 - 3.05 * feed) + extraY
-  const tilt = 24 + 49 * lift + 14 * feed + 45 * shelf
+  const scale = 1 - .502 * lift - .425 * shelf
+  // Hold a constant angle and width once the VCR takes over. Move the
+  // tape behind the fixed lip until even its trailing edge has cleared.
+  const y = distance * lift + depth * lift - cassetteWidth * .13 * feed + extraY
+  const tilt = 24 + 56 * lift + 44 * shelf
   tape.style.transform = 'translate(-50%,-50%) translate3d(' + side + 'px,' + y + 'px,0) scale(' + scale + ')'
-  solid.style.transform = 'perspective(650px) rotateZ(' + (-8 + 8*lift + shelf) + 'deg) rotateX(' + tilt + 'deg) rotateY(' + (-14 * (1-lift-shelf)) + 'deg)'
+  solid.style.transform = 'perspective('+(cassetteWidth*4.6)+'px) rotateZ(' + (-7 + 7*lift + 5.9*shelf) + 'deg) rotateX(' + tilt + 'deg) rotateY(' + (-11 * (1-lift-shelf)) + 'deg)'
   shadow.style.opacity = Math.max(0,1-lift)
   const cut = tapeHeight / 2 + (distance - slotHalf - y) / scale
-  tape.style.clipPath = feed >= 1 ? 'inset(100% 0 0)' : feed > 0 ? 'inset(' + cut + 'px -12% -20%)' : 'none'
-  slot.classList.toggle('open', value > .545 && value < .99)
+  tape.style.clipPath = feed >= 1 ? 'inset(100% 0 0)' : lift >= .998 && Math.abs(side) < 2 ? 'inset(' + cut + 'px -12% -20%)' : 'none'
+  slot.classList.toggle('open', value > .52 && value < .98 && Math.abs(side) < slot.offsetWidth*.32)
 }
 
 function move(target, duration, done, toShelf = false) {
@@ -259,40 +326,72 @@ function snow(duration) {
 
 function approach() {
   if (state !== 'room' || drag) return
+  shelfTap = null
   render('near')
+  tape.disabled = get('action').disabled = true
   measure()
-  move(0,reduced ? 1 : 970)
+  pose(0,shelfX,1,shelfY)
+  move(0,reduced ? 1 : 1120, () => {
+    tape.disabled = get('action').disabled = false
+  },true)
   vhsSound('key')
 }
+function takeTape() {
+  if(state!=='near'||tape.disabled||drag) return
+  if(!document.body.hasAttribute('data-shelf')) return insert()
+  document.body.removeAttribute('data-shelf')
+  tape.disabled = get('action').disabled = true
+  measure()
+  vhsSound('key')
+  move(0,reduced ? 1 : 640,()=>{
+    tape.setAttribute('aria-label','Вставить кассету')
+    get('action').textContent='Вставить кассету'
+    tape.disabled = get('action').disabled = false
+  })
+}
 function insert() {
-  if (state !== 'near' && state !== 'room') return
+  if (state !== 'near' || tape.disabled || document.body.hasAttribute('data-shelf')) return
   drag = null
   tape.classList.remove('held')
   render('loading')
   measure()
   vhsSound('key')
-  move(.72, reduced ? 50 : Math.max(130,580*(1-progress/.72)), () => {
+  move(.72, reduced ? 50 : Math.max(140,650*(1-progress/.72)), () => {
     vhsSound('insert')
     navigator.vibrate?.(16)
-    move(.755, reduced ? 20 : 100, () => move(1, reduced ? 60 : 445, () => {
+    move(.741, reduced ? 20 : 120, () => move(1, reduced ? 60 : 480, () => {
       crt.classList.add('on')
-      snow(520)
-      setTimeout(() => render('ready'), 500)
+      snow(920)
+      setTimeout(() => render('ready'), 920)
     }))
   })
 }
-get('approach').onclick = approach
-get('action').onclick = () => state === 'room' ? approach() : insert()
+get('walk').onclick = get('approach').onclick = approach
+get('action').onclick = takeTape
 function stepBack() {
   if (state !== 'near') return
   drag = null
+  get('action').disabled = false
   tape.classList.remove('held')
   render('room')
   move(0,reduced ? 1 : 600,null,true)
 }
 slot.onclick = () => state === 'room' ? approach() : insert()
+// At room distance the cassette is only a target for approaching the TV.
+let shelfTap = null
+// Pointer events already handle both taps and drags on the cassette. Keep
+// the browser from treating a quick swipe here as a page fling.
+tape.addEventListener('touchstart', event => {
+  if (event.cancelable && event.touches.length === 1) event.preventDefault()
+}, {passive:false})
 tape.onpointerdown = event => {
-  if (drag || event.button !== 0 || !['room','near'].includes(state)) return
+  if (drag || tape.disabled || event.button !== 0 || !event.isPrimary) return
+  if (state === 'room') {
+    shelfTap = {id:event.pointerId,x:event.clientX,y:event.clientY}
+    tape.setPointerCapture(event.pointerId)
+    return
+  }
+  if (state !== 'near') return
   cancelAnimationFrame(motion)
   measure()
   tape.setPointerCapture(event.pointerId)
@@ -300,54 +399,75 @@ tape.onpointerdown = event => {
   drag = {id:event.pointerId,x:event.clientX,y:event.clientY,moved:false,
     startX:(event.clientX-r.left-r.width/2)/r.width,
     startY:(event.clientY-r.top-r.height/2)/r.height,
-    width:r.width, height:r.height, fromShelf:state==='room',angle:pickup}
+    width:r.width, height:r.height, shelf:document.body.hasAttribute('data-shelf')}
   tape.classList.add('held')
   vhsSound('key')
 }
 function steer(event) {
+  if (shelfTap?.id === event.pointerId) {
+    if (Math.hypot(event.clientX-shelfTap.x,event.clientY-shelfTap.y)>9) shelfTap = null
+    return
+  }
   if (drag?.id !== event.pointerId) return
   const dx = event.clientX-drag.x, dy = event.clientY-drag.y
-  if (Math.hypot(dx,dy)>6) drag.moved = true
+  const travel = Math.hypot(dx,dy)
+  if (travel > (event.pointerType==='touch' ? 10 : 7)) drag.moved = true
   if (!drag.moved) return
   const r = slot.getBoundingClientRect()
+  // A thumb can hold either reel. Accept aiming the thumb itself at the VCR
+  // as well as aligning the centre of the cassette with the slot.
+  const fingerAtDeck = event.pointerType==='touch' &&
+    event.clientX >= r.left-10 && event.clientX <= r.right+10 &&
+    Math.abs(event.clientY-r.top-r.height/2) <= Math.max(23,r.height) &&
+    (drag.shelf ? dx>20 : dy < -16)
   const ratio = r.width / slot.offsetWidth
   const x = (event.clientX - drag.startX*drag.width - r.left - r.width/2) / ratio
   const y = (event.clientY - drag.startY*drag.height - r.top - r.height/2) / ratio
   const tolerance = slot.offsetWidth * .55
-  if (drag.fromShelf) {
-    // Keep the receiver still while the finger moves the cassette off the shelf.
-    const gap = Math.hypot(x,y-depth)
-    const blend = Math.min(1,gap/Math.hypot(shelfX,shelfY-distance-depth))
-    pose(.72*(1-blend),x,blend,(distance+depth)*blend+y-depth)
-    if (gap < tolerance*.86) insert()
+  if(drag.shelf){
+    document.body.removeAttribute('data-shelf')
+    const gap=Math.hypot(x,y-depth)
+    const lift=Math.max(0,1-gap/Math.hypot(shelfX,shelfY-distance-depth))
+    const held=1-Math.min(1,Math.hypot(dx,dy)/Math.max(42,drag.width*.42))
+    const align=lift*lift
+    pose(.72*align, x*(1-.5*align),held*(1-align),distance+y-(distance+depth)*align)
+    if(gap<tolerance*.55 || fingerAtDeck)insert()
     return
   }
   const aligned = Math.abs(x) < tolerance
   const lift = Math.min(aligned ? 1 : .72, Math.max(0,1-y/(-distance)))
   const pull = aligned ? lift*lift : 0
-  const rest = drag.angle * Math.max(0,1-Math.hypot(dx,dy)/70)
-  const travel = lift*(1-rest)
-  pose(.72*travel, x*(1-.83*pull*(1-rest)),rest,
-       (distance+y)*rest)
-  if (aligned && travel > .90) insert()
+  pose(.72*lift,x*(1-.83*pull))
+  if ((aligned && lift > .89) || fingerAtDeck) insert()
 }
 tape.onpointermove = steer
 function release(event) {
+  if (shelfTap?.id === event.pointerId) {
+    if (event.type === 'pointerup') {
+      steer(event)
+      if (shelfTap) approach()
+    }
+    shelfTap = null
+    return
+  }
   if (drag?.id !== event.pointerId) return
   if (event.type === 'pointerup') steer(event)
   if (!drag) return
-  const {moved,fromShelf} = drag
+  const {moved,shelf} = drag
   drag = null
   tape.classList.remove('held')
   if (event.type === 'pointerup') {
-    if (!moved) return fromShelf ? approach() : insert()
+    if (!moved) return takeTape()
     if (progress>.42 && Math.abs(offset)<slot.offsetWidth*.52) return insert()
   }
-  move(0,reduced ? 1 : 260,null,fromShelf)
+  if(shelf) document.body.setAttribute('data-shelf','')
+  move(0,reduced ? 1 : 260,null,shelf)
 }
 tape.onpointerup = tape.onlostpointercapture = tape.onpointercancel = release
-tape.onclick = event => { if (!event.detail) state === 'room' ? approach() : insert() }
+tape.onclick = event => { if (!event.detail) state === 'room' ? approach() : takeTape() }
 function returnToMenu(message = '') {
+  cancelAnimationFrame(motion)
+  slot.classList.remove('open')
   resetSignal()
   render('ready',message)
   video.pause()
@@ -355,6 +475,30 @@ function returnToMenu(message = '') {
   snow(190)
 }
 get('stop').onclick = () => returnToMenu()
+let resumeAfterPower=false
+function switchTV(){
+  if(!['playing','ready'].includes(state))return
+  const off=document.body.toggleAttribute('data-standby')
+  get('power').setAttribute('aria-pressed',String(!off))
+  get('power').setAttribute('aria-label',off?'Включить телевизор':'Выключить телевизор')
+  crt.classList.toggle('on',!off)
+  get('rewind').disabled=get('stop').disabled=off||state!=='playing'
+  for(const id of ['mute','pause','quieter','louder','up','down'])get(id).disabled=off
+  if(off){
+    resumeAfterPower=state==='playing'&&!video.paused
+    clearTimeout(endTimer)
+    if(resumeAfterPower)video.pause()
+    setRoomMusic('standby')
+    vhsSound('stop')
+  }else{
+    vhsSound('key')
+    snow(350)
+    setRoomMusic(state)
+    if(state==='playing' && video.ended)showCard()
+    else if(resumeAfterPower)play()
+  }
+}
+get('power').onclick=switchTV
 
 function play() {
   video.play().catch(error => {
@@ -365,8 +509,10 @@ function play() {
 
 function startFilm(at = 0) {
   if (state !== 'ready' && state !== 'card') return
+  cancelAnimationFrame(motion)
+  slot.classList.remove('open')
   resetSignal()
-  if (!video.hasAttribute('src')) video.src = './full.mp4?v=2'
+  if (!video.hasAttribute('src')) video.src = './full.mp4?v=remote5'
   setDeckVolume(video, volume / 100)
   if (video.error) video.load()
   video.currentTime = typeof at === 'number' ? at : 0
@@ -407,7 +553,7 @@ video.onended = () => {
   get('osd').hidden=true
   get('pause').classList.remove('active')
   get('pause').textContent = 'Повторить'
-  endTimer = setTimeout(showCard,600)
+  endTimer = setTimeout(showCard,850)
 }
 video.onclick = get('pause').onclick = () => {
   if (state === 'ready') return titles[selected].click()
@@ -427,20 +573,43 @@ get('rewind').onclick = () => {
   if (video.paused) play()
 }
 document.onkeydown = event => {
+  if(document.body.hasAttribute('data-standby'))return
   if (event.key === 'Escape') {
     if (state === 'playing' || state === 'card') returnToMenu()
     else stepBack()
+  }
+  const passive = !event.target.closest('button,a')
+  if (passive && ['Enter',' '].includes(event.key)) {
+    event.preventDefault()
+    if (state === 'room') approach()
+    else if (state === 'near') takeTape()
+    else if (state !== 'loading') get('pause').click()
+    return
   }
   if (state !== 'ready') return
   if (['ArrowDown','ArrowUp'].includes(event.key)) {
     event.preventDefault()
     navigate()
   }
-  if (event.key === 'Enter' && !titles.includes(document.activeElement)) {
-    event.preventDefault()
-    titles[selected].click()
-  }
 }
 render('room')
 measure()
 pose(0,shelfX,1,shelfY)
+
+// A local file: link opens as an image instead of downloading on Chromium.
+// Only fetch the offline print copy near the end. The network build uses the JPEG.
+let printUrl, printLoader
+function prepareOfflineCopy(){
+ if(location.protocol !== 'file:' || printLoader || printUrl) return
+ window.preparePrint = data=>{
+   const bytes = Uint8Array.from(atob(data), c=>c.charCodeAt(0))
+   printUrl=URL.createObjectURL(new Blob([bytes],{type:'image/jpeg'}))
+   save.href=printUrl
+   printLoader.remove()
+   delete window.preparePrint
+ }
+ printLoader=document.createElement('script')
+ printLoader.src='assets/print.js?v=remote5'
+ printLoader.onerror=()=>{save.target='_blank';save.textContent='Открыть альбом'}
+ document.head.append(printLoader)
+}

@@ -1,0 +1,120 @@
+/* Full-size moulded handset. Its outer dimensions stay fixed while the tape plays. */
+body:is([data-state=playing],[data-state=ready]) main footer {
+  inset:auto 0 0; padding:0 0 max(2.7dvh,env(safe-area-inset-bottom),16px);
+  background:none;
+}
+body main footer #controls {
+  --unit:clamp(12px,1.89dvh,23px);
+  --rubber:linear-gradient(158deg,#676869b0,#2c2d30c9 55%,#191a1dd9),url(plastic.webp) center / 230px;
+  --key-shadow:inset 1px 1.5px 1px #ffffff42,inset -1px -2px 2px #0006,0 2px 0 #111,0 0 0 2px #0c0c0d,0 2.6px 1px 2px #ffffff31;
+  font-size:var(--unit);
+  margin:0 auto;
+  width:max(137px,9.5em);
+  height:max(231px,19.5em);
+  padding:1.04em .8em .76em;
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  grid-template-areas:'top top' 'play play' 'volume volume' 'rew menu' 'logo logo';
+  grid-template-rows:minmax(44px,3em) minmax(52px,4.52em) minmax(44px,3em) minmax(44px,3.05em) 1fr;
+  column-gap:.5em;row-gap:clamp(5px,.7dvh,10px);
+  border:1px solid #111114;
+  border-radius:20% 20% 27% 27% / 10% 10% 14% 14%;
+  background:linear-gradient(90deg,#090a0d99,#fff1 5%,transparent 12%,transparent 86%,#08090870 97%,#070709be),
+    linear-gradient(153deg,#8c8d913a,#32323333 35%,#14141690 97%),url(plastic.webp) center / 280px;
+  box-shadow:inset .12em .17em .23em #fff5,inset -.12em -.17em .2em #070708b0,
+    0 .11em #070608,0 .21em #555456,0 .42em .05em #151517,.12em .65em .7em #160b09a6,
+    .4em 1.1em 2em #09040274;
+  position:relative;opacity:1;isolation:isolate;
+}
+#controls .ir {
+  position:absolute;top:.25em;left:28%;right:28%;height:.38em;border-radius:4px 4px 60% 60%;
+  background:linear-gradient(#050506,#391e22 72%,#151213);box-shadow:0 1px 1px #fff3;
+}
+#controls .switches {
+  grid-area:top;display:flex;align-items:center;justify-content:space-between;
+}
+#controls .switches i {
+  width:.4em;height:.4em;border-radius:50%;background:#411918;
+  box-shadow:inset 0 1px 2px #000,0 1px 1px #fff4;
+}
+body[data-standby] #controls .switches i,
+#controls:has(button:enabled:active) .switches i {background:#ff4934;box-shadow:0 0 .32em #ff381e}
+body main #controls button {
+  width:100%;height:100%;min-height:44px;
+  border:0;border-radius:.85em;background:var(--rubber);
+  color:#faf8f3;box-shadow:var(--key-shadow);
+  font:500 clamp(10.5px,calc(var(--unit)*.7),15px)/1 Rubik,Arial,sans-serif;
+  text-shadow:0 1px 2px #000;row-gap:.36em;
+  transition:transform 55ms,box-shadow 55ms;
+}
+body main #controls .switches button {
+  width:max(44px,calc(var(--unit)*2.9));height:max(44px,calc(var(--unit)*2.9));
+  box-shadow:none;background:none;position:relative;
+}
+#controls .switches button svg {
+  position:relative;z-index:1;fill:none;stroke:currentColor;stroke-width:2;
+  stroke-linecap:round;stroke-linejoin:round;width:max(17px,calc(var(--unit)*1.13));
+}
+body main #controls .switches button:before {
+  position:absolute;width:76%;height:76%;border-radius:50%;
+  background:var(--rubber);box-shadow:var(--key-shadow);
+}
+body main #controls #power:before {
+  background:linear-gradient(148deg,#fa6751,#bc261b 52%,#760b09);
+}
+#controls #mute[aria-pressed=true] svg {color:#ffd39e}
+body main #controls #pause {
+  grid-area:play;justify-self:center;align-self:center;
+  height:max(48px,calc(var(--unit)*3.95));width:max(48px,calc(var(--unit)*3.95));
+  background:linear-gradient(140deg,#648787d9,#24504cde 64%,#1b3634e6),url(plastic.webp) center / 195px;
+  border-radius:50%;box-shadow:var(--key-shadow),0 0 0 .46em #646567,0 0 0 .62em #141517,0 1px 0 .65em #ffffff36;
+  font-size:clamp(9px,calc(var(--unit)*.64),14px);
+}
+body main #controls #pause:before {width:1.42em;height:1.46em}
+body main #controls .volume {
+  grid-area:volume;display:grid;grid-template-columns:1fr 1fr;gap:5px;
+  padding:0 .24em;position:relative;
+}
+body main #controls .volume button {
+  display:flex;align-items:center;justify-content:center;gap:.18em;
+  font:500 clamp(19px,calc(var(--unit)*1.4),30px)/1 Rubik,sans-serif;
+  background:linear-gradient(170deg,#777779b8,#444446dc 48%,#343537e3),url(plastic.webp) center / 260px;
+}
+body main #controls .volume button:before {width:.68em;height:.56em}
+body main #controls #quieter {border-radius:55% 9% 9% 55% / 50% 9% 9% 50%}
+body main #controls #louder {border-radius:9% 55% 55% 9% / 9% 50% 50% 9%}
+#controls #rewind {grid-area:rew}
+#controls #stop {grid-area:menu}
+#controls.choices :is(#rewind,#stop) {display:none}
+#controls #up {grid-area:rew}
+#controls #down {grid-area:menu}
+body main #controls #rewind:before {width:1.46em;height:1.26em}
+body main #controls #stop:before {width:1.42em;height:1.07em;background:linear-gradient(currentColor 0 16%,transparent 16% 42%,currentColor 42% 58%,transparent 58% 84%,currentColor 84%)}
+body main #controls button:disabled {color:#b5b4b1;cursor:default}
+body main #controls button:enabled:active {transform:translateY(2px);filter:brightness(.85)}
+#controls .remote-mark {
+  grid-area:logo;align-self:center;justify-self:center;
+  font:900 .93em/1 Arial,sans-serif;letter-spacing:.04em;transform:scaleX(1.19);
+  color:#bab9b6;text-shadow:0 1px #101112,0 -1px #ffffff21;
+}
+#controls .remote-mark:after {
+  content:"";display:block;width:128%;margin:.34em -14% 0;height:.3em;
+  border-block:1px solid #101113;box-shadow:0 1px #ffffff20,inset 0 1px #ffffff20;
+}
+body[data-standby] #screen {visibility:hidden!important}
+@container stage (orientation:portrait) and (max-height:640px) {
+  body main footer #controls {row-gap:5px;padding-top:.7em;padding-bottom:.3em}
+  body:is([data-state=playing],[data-state=ready]) main footer {padding-bottom:max(13px,env(safe-area-inset-bottom))}
+  #controls .remote-mark:after {display:none}
+}
+@container stage (orientation:landscape) {
+  body main footer #controls {--unit:clamp(12px,3.95dvh,16px);margin-right:max(12px,2.4vw,env(safe-area-inset-right))}
+  body:is([data-state=playing],[data-state=ready]) main footer {padding-bottom:max(14px,env(safe-area-inset-bottom))}
+}
+@container stage (orientation:landscape) and (max-width:660px) {
+  body main footer #controls {--unit:12px;width:129px;padding-inline:.6em;margin-right:10px}
+}
+@media (prefers-reduced-motion:no-preference) {
+  body main footer #controls {animation:lift-handset .5s cubic-bezier(.22,.7,.18,1) both}
+  @keyframes lift-handset {from{translate:0 110%;rotate:-5deg}to{translate:0 0;rotate:0deg}}
+}
