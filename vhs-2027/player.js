@@ -235,10 +235,34 @@ function frameRoom() {
 }
 new ResizeObserver(frameRoom).observe(document.querySelector('main'))
 frameRoom()
-const paper=tape.querySelector('img')
-Promise.race([paper.decode().catch(()=>{}),new Promise(resolve=>setTimeout(resolve,1300))]).then(()=>{
-  requestAnimationFrame(()=>requestAnimationFrame(()=>world.classList.add('framed')))
-})
+// The first frame has its own complete set of small, embedded textures.
+// Never paint a partially streamed image, even on a stalled connection.
+async function showRoom(){
+  const images=[...world.querySelectorAll('img[data-detail]')]
+  await Promise.allSettled(images.map(img=>img.decode()))
+  requestAnimationFrame(()=>{
+    world.classList.add('framed')
+    requestAnimationFrame(()=>{
+      for(const img of images) if(!tape.contains(img)) sharpen(img)
+      sharpenSurface('tv')
+    })
+  })
+}
+function sharpen(img){
+  if(img.dataset.detail)loadDetail(img.dataset.detail,full=>{img.src=full.src})
+}
+function sharpenSurface(key){
+  if(world.dataset[key])loadDetail(world.dataset[key],full=>{
+    world.style.setProperty('--'+key+'-art','url("'+full.src+'")')
+  })
+}
+async function loadDetail(path,apply){
+  const full=new Image()
+  full.fetchPriority='low'
+  full.src=path
+  try {await full.decode();apply(full)} catch { /* Keep the complete preview. */ }
+}
+showRoom()
 
 // The button's layout box stays in the hand position. Shelf, hand and
 // loading poses only transform it. Camera zoom affects all three equally.
@@ -326,6 +350,8 @@ function snow(duration) {
 
 function approach() {
   if (state !== 'room' || drag) return
+  sharpen(tape.querySelector('img'))
+  sharpenSurface('label')
   shelfTap = null
   render('near')
   tape.disabled = get('action').disabled = true
@@ -609,7 +635,7 @@ function prepareOfflineCopy(){
    delete window.preparePrint
  }
  printLoader=document.createElement('script')
- printLoader.src='assets/print.js?v=remote5'
+ printLoader.src='assets/print.js?v=quick6'
  printLoader.onerror=()=>{save.target='_blank';save.textContent='Открыть альбом'}
  document.head.append(printLoader)
 }
