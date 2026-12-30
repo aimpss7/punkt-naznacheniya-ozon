@@ -441,3 +441,25 @@ body[data-state=card] #keepsake {animation-delay:.15s}
  body[data-state=card] #keepsake button:before,body[data-state=card] #keepsake button:after {display:none}
 }
 
+
+html.in-tg main {height:var(--mt-height,100dvh)}
+html.in-tg body[data-state] main footer {
+  padding-bottom:max(2.5dvh,12px,env(safe-area-inset-bottom),calc(var(--mt-bottom) + 6px));
+  padding-inline:var(--mt-left) var(--mt-right);
+}
+html.in-tg #book {
+  height:var(--mt-height,100dvh);
+  padding-top:max(16px,calc(var(--mt-top) + 10px));
+  padding-bottom:max(14px,calc(var(--mt-bottom) + 8px));
+  padding-inline:max(12px,var(--mt-left)) max(12px,var(--mt-right));
+  overflow-y:auto;
+}
+html.in-tg #book .binding {align-content:safe center}
+html.in-tg #book #closeBook {top:-8px;right:0}
+html.in-tg #book:not(.whole) .binding {gap:min(2.4dvh,18px) 0}
+@media (orientation:portrait) {
+  html.in-tg #book.titled h2 {width:min(78%,36dvh)}
+}
+@media (orientation:portrait) and (max-height:650px) {
+  html.in-tg #book:not(.whole) .binding {row-gap:8px}
+}

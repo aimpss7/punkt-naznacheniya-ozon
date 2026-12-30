@@ -246,6 +246,7 @@ async function showRoom(){
   await Promise.allSettled(images.map(img=>img.decode()))
   requestAnimationFrame(()=>{
     world.classList.add('framed')
+    window.dispatchEvent(new Event('matinee:framed'))
     requestAnimationFrame(()=>{
       for(const img of images) if(!tape.contains(img)) sharpen(img)
       sharpenSurface('tv')
@@ -389,6 +390,7 @@ function insert() {
   vhsSound('key')
   move(.72, reduced ? 50 : Math.max(140,650*(1-progress/.72)), () => {
     vhsSound('insert')
+    window.tapeFeedback?.('medium')
     navigator.vibrate?.(16)
     move(.741, reduced ? 20 : 120, () => move(1, reduced ? 60 : 480, () => {
       crt.classList.add('on')
@@ -432,6 +434,7 @@ tape.onpointerdown = event => {
     startY:(event.clientY-r.top-r.height/2)/r.height,
     width:r.width, height:r.height, shelf:document.body.hasAttribute('data-shelf')}
   tape.classList.add('held')
+  window.tapeFeedback?.('light')
   vhsSound('key')
 }
 function steer(event) {
@@ -810,6 +813,7 @@ function openBook(i=lastIndex){
  })
 }
 function sendPhoto(event,i,item){
+ if(window.downloadPrint?.(i)){event.preventDefault();return}
  const fallback=apple&&(failedShare||!canSendJpeg)
  if(fallback){
   event.preventDefault()
@@ -880,5 +884,88 @@ reel.setAttribute('aria-label','Смотреть открытки на теле�
 reel.onclick=()=>playChapter('prints')
 sheetLink.before(reel)
 
+
+function attachTelegram() {
+  const app=window.Telegram?.WebApp
+  if(!app || document.documentElement.classList.contains('in-tg'))return
+  const root=document.documentElement
+  const modern=app.isVersionAtLeast('8.0')
+  const mobileApp=['android','android_x','ios'].includes(app.platform)
+  const safe=fn=>{try{fn()}catch{}}
+  function resizeTG(){
+    const height=app.viewportStableHeight
+    if(height>0)root.style.setProperty('--mt-height',height+'px')
+    for(const side of ['top','bottom','left','right']){
+      const gap=(app.safeAreaInset?.[side]||0)+(app.contentSafeAreaInset?.[side]||0)
+      root.style.setProperty('--mt-'+side,gap+'px')
+    }
+  }
+  resizeTG()
+  root.classList.add('in-tg')
+  app.onEvent('viewportChanged',e=>{if(e.isStateStable)resizeTG()})
+  if(app.isVersionAtLeast('6.9'))safe(()=>app.setHeaderColor('#170e09'))
+  if(app.isVersionAtLeast('6.1'))safe(()=>app.setBackgroundColor('#170e09'))
+  if(modern){
+    for(const event of ['safeAreaChanged','contentSafeAreaChanged','fullscreenChanged'])
+      app.onEvent(event,resizeTG)
+    app.onEvent('fullscreenFailed',()=>app.expand())
+    app.onEvent('deactivated',()=>{
+      if(!video.paused)video.pause()
+      window.setRoomMusic('standby')
+    })
+    app.onEvent('activated',()=>{
+      if(!document.body.hasAttribute('data-standby'))window.setRoomMusic(state)
+    })
+    if(mobileApp&&!app.isFullscreen)safe(()=>app.requestFullscreen())
+  }
+  if(!app.isExpanded&&!app.isFullscreen)app.expand()
+
+  // Keep the native swipe available outside the cassette interaction.
+  let blocked=false
+  function syncControls(){
+    const block=state==='near'||state==='loading'
+    if(block!==blocked && app.isVersionAtLeast('7.7')){
+      blocked=block
+      safe(()=>block?app.disableVerticalSwipes():app.enableVerticalSwipes())
+    }
+    if(app.isVersionAtLeast('6.1')){
+      const backNeeded=book.open||state==='near'||state==='playing'
+      safe(()=>backNeeded?app.BackButton.show():app.BackButton.hide())
+    }
+  }
+  if(app.isVersionAtLeast('6.1')){
+    app.BackButton.onClick(()=>{
+      if(book.open){
+        if(chosen===all)openBook()
+        else book.close()
+      }else if(state==='near')stepBack()
+      else if(state==='playing'){
+        if(document.body.hasAttribute('data-standby'))switchTV()
+        returnToMenu()
+      }
+    })
+    window.tapeFeedback=style=>safe(()=>app.HapticFeedback.impactOccurred(style))
+  }
+  const observer=new MutationObserver(syncControls)
+  observer.observe(book,{attributes:true,attributeFilter:['open']})
+  observer.observe(document.body,{attributes:true,attributeFilter:['data-state']})
+  syncControls()
+  if(modern&&location.protocol==='https:'){
+    window.downloadPrint=i=>{
+      // On iOS keep the share sheet's Save Image action when available.
+      if(apple&&canSendJpeg&&!failedShare)return false
+      try{
+        const url=new URL(source(i),location.href)
+        if(url.origin!==location.origin)return false
+        app.downloadFile({url:url.href,file_name:fileName(i)})
+        return true
+      }catch{return false}
+    }
+  }
+  if(world.classList.contains('framed'))app.ready()
+  else window.addEventListener('matinee:framed',()=>app.ready(),{once:true})
+}
+window.addEventListener('matinee:telegram',attachTelegram,{once:true})
+attachTelegram()
 
 
